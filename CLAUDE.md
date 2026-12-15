@@ -3,6 +3,11 @@
 Staff attendance, advances and hisab for Amar Furniture. A single-page PWA on GitHub Pages
 (`CNAME` → attendpro.amarfurniture.in) with Firebase Auth + Firestore. No build step.
 
+**Direction (Dec 2026): AttendPro is becoming a SaaS for many businesses** — see "SaaS plan" in `ROADMAP.md`
+(the owner's six points and the phases). Build every new feature so it works per business (no new hard-coded
+"Amar Furniture", settings that differ between businesses go in business settings), and keep the Help guide
+product-neutral.
+
 ## Workflow
 - The owner wants changes live without manual steps: after committing and pushing to the working
   branch, open the pull request and merge it into `main` yourself. `main` is what the site serves.
