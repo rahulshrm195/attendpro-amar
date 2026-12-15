@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#F4F0EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AttendPro">
-<title>AttendPro</title>
+<meta name="apple-mobile-web-app-title" content="HazriPro">
+<title>HazriPro</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192x192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -31,7 +31,7 @@
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Public+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* ── v1.2.0 — AttendPro Amar: computer-first layout, Concept A look with the liquid glass layer (same design
+/* ── v1.2.0 — HazriPro: computer-first layout, Concept A look with the liquid glass layer (same design
    language as orders.amarfurniture.in). Tokens first; every colour has a night value in the block at the end. ── */
 :root{
   --ivory:#FAF9F5; --surface:#FFFFFF; --border:#E7E1D3; --ink:#1A1812; --ink2:#554D3D; --ink3:#6B6352;
@@ -834,7 +834,7 @@ button.set-row:hover{background:var(--row-hover)}
 <div id="loginScreen" class="screen active">
   <div class="login-brand">
     <div class="brand-tile lg"><i data-i="logo" data-s="26"></i></div>
-    <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.0</span></div></div>
+    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.1</span></div></div>
   </div>
   <div class="login-card">
     <h2>Welcome back</h2>
@@ -864,7 +864,7 @@ button.set-row:hover{background:var(--row-hover)}
   <aside class="rail" id="rail" aria-label="Main menu">
     <div class="rail-brand">
       <div class="brand-tile"><i data-i="logo" data-s="20"></i></div>
-      <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.0</span></div></div>
+      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.1</span></div></div>
     </div>
     <div class="shop-card staff-only">
       <div class="live"><span>Live</span><span id="shopDate"></span></div>
@@ -1243,7 +1243,7 @@ button.set-row:hover{background:var(--row-hover)}
               </button>
               <button class="set-row btn-reset" onclick="doLogout()">
                 <div class="mi-ico" style="color:var(--red)"><i data-i="logout" data-s="16"></i></div>
-                <div class="x" style="text-align:left"><b style="color:var(--red)">Log out</b><small>Sign out of AttendPro on this device</small></div>
+                <div class="x" style="text-align:left"><b style="color:var(--red)">Log out</b><small>Sign out of HazriPro on this device</small></div>
               </button>
             </div>
           </div>
@@ -1267,7 +1267,7 @@ button.set-row:hover{background:var(--row-hover)}
       <!-- ════ HELP & GUIDE ════ -->
       <div class="page" id="pageHelp">
         <div class="ph">
-          <div><h1>Help &amp; guide</h1><p>How AttendPro works — every page, feature and shortcut.</p></div>
+          <div><h1>Help &amp; guide</h1><p>How HazriPro works — every page, feature and shortcut.</p></div>
           <div class="acts">
             <div class="dm-find help-find"><i data-i="search" data-s="15"></i><input type="text" id="helpSearch" placeholder="Search the guide" autocomplete="off" oninput="renderHelp()" onkeydown="if(event.key==='Escape'){this.value='';renderHelp()}"></div>
             <button class="btn-secondary only-desk" onclick="window.print()"><i data-i="file" data-s="16"></i>Print / Save as PDF</button>
@@ -1590,7 +1590,7 @@ button.set-row:hover{background:var(--row-hover)}
 // VERSION — bump on every release (with CACHE_NAME in sw.js and a What's New entry).
 // The self-update below compares this with the live index.html.
 // ══════════════════════════════════════════
-const APP_VERSION = 'v1.4.0';
+const APP_VERSION = 'v1.4.1';
 document.querySelectorAll('.brand-ver').forEach(e => { e.textContent = APP_VERSION; });
 
 // ══════════════════════════════════════════
@@ -1755,8 +1755,8 @@ setInterval(checkForUpdate, 5 * 60 * 1000);
 // When a feature changes, update its article here in the same release.
 // ══════════════════════════════════════════
 const HELP = [
-{ id:'welcome', group:'Getting started', title:'Welcome to AttendPro', roles:'all', body:`
-<p>AttendPro keeps your team's <b>attendance, advances and hisab</b> (salary account) in one place. Everyone on the team uses the same app —
+{ id:'welcome', group:'Getting started', title:'Welcome to HazriPro', roles:'all', body:`
+<p>HazriPro keeps your team's <b>attendance, advances and hisab</b> (salary account) in one place. Everyone on the team uses the same app —
 on a computer, a phone or both — and every change shows up on all devices within a second or two.</p>
 <h3>Who can do what</h3>
 <table class="doc-t">
@@ -2012,7 +2012,7 @@ on a computer, a phone or both — and every change shows up on all devices with
 <ul>
   <li><b>Live:</b> changes made on any device appear on every other open device within a second or two — no refreshing needed.</li>
   <li><b>Updates:</b> when a new version is published you'll see "<b>New version … is ready</b>". It updates by itself after a few seconds, or press <b>Update now</b>. It waits while you're in the middle of something (a dialog open, typing, unsaved advances or remarks).</li>
-  <li>The version number is next to the AttendPro name; Settings → <b>What's new</b> lists every change.</li>
+  <li>The version number is next to the HazriPro name; Settings → <b>What's new</b> lists every change.</li>
   <li>The app needs internet to load and save. If you're offline you'll see a "You're offline" page — reconnect and try again.</li>
 </ul>
 `},
@@ -2077,7 +2077,7 @@ on a computer, a phone or both — and every change shows up on all devices with
 <h3>"Your account has been deactivated"</h3>
 <p>Your account is paused. <span class="staff-only">Reactivate it from Staff → person → Reactivate.</span><span class="emp-only">Ask your admin.</span></p>
 <h3>I don't see the latest version</h3>
-<p>It updates by itself within a few minutes of opening the app. If needed, close the app completely and open it again. The version is shown next to the AttendPro name.</p>
+<p>It updates by itself within a few minutes of opening the app. If needed, close the app completely and open it again. The version is shown next to the HazriPro name.</p>
 <div data-roles="staff">
 <h3>I marked the wrong value</h3>
 <p>Press <b>Undo</b> on the message or <kbd>⌘Z</kbd> / <kbd>Ctrl Z</kbd>, or simply choose the right value — it replaces the old one.</p>
@@ -2091,7 +2091,7 @@ If the day is already marked, the same button asks "Mark everyone as paid leave?
 <p><b>Unpaid holiday:</b> use <b>Absent</b> (<kbd>⇧0</kbd>) instead, with a remark like "Holiday" where useful.</p>
 </div>
 <h3>Still stuck?</h3>
-<p>Contact your AttendPro administrator<span class="staff-only"> or support</span>.</p>
+<p>Contact your HazriPro administrator<span class="staff-only"> or support</span>.</p>
 `},
 ];
 </script>
@@ -2323,7 +2323,7 @@ async function createBusiness() {
     await setDoc(doc(db, 'orgs', code, 'credentials', 'admin'), { password: pass, role: 'admin', uid, userId });
     showLoader(false);
     closeModal('newBizModal');
-    const msg = `Welcome to AttendPro, ${owner}! 🎉\n\nYour account for ${name} is ready.\n\nOpen: ${location.origin}\nBusiness code: ${code}\nUser ID: ${userId}\nPassword: ${pass}\n\nYour free trial runs till ${fmtDate(trialEndsAt)}. Add your staff from Staff → + Add staff; they sign in with the same business code.\n\n— AppCentric`;
+    const msg = `Welcome to HazriPro, ${owner}! 🎉\n\nYour account for ${name} is ready.\n\nOpen: ${location.origin}\nBusiness code: ${code}\nUser ID: ${userId}\nPassword: ${pass}\n\nYour free trial runs till ${fmtDate(trialEndsAt)}. Add your staff from Staff → + Add staff; they sign in with the same business code.\n\n— AppCentric`;
     document.getElementById('welcomeText').value = msg;
     document.getElementById('welcomeWa').href = `https://wa.me/${phone.replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}?text=${encodeURIComponent(msg)}`;
     openModal('welcomeModal');
@@ -3073,10 +3073,10 @@ function syncNav() {
   document.querySelectorAll('.rail .nav a[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
   const bottomKey = currentPage === 'attendance' ? 'attendance' : key;
   document.querySelectorAll('#bottomNav .nav-item').forEach(n => n.classList.toggle('on', n.dataset.nav === bottomKey));
-  const title = NAV_TITLES[key] || 'AttendPro';
+  const title = NAV_TITLES[key] || 'HazriPro';
   document.getElementById('crumbTitle').textContent = title;
   document.getElementById('cmdTitle').textContent = title;
-  document.title = `${title} · AttendPro${bizName() ? ' — ' + bizName() : ''}`;
+  document.title = `${title} · HazriPro${bizName() ? ' — ' + bizName() : ''}`;
 }
 
 // Live counters in the menu and the shop card
@@ -4544,7 +4544,7 @@ async function exportHisabPDF(userId) {
   const margin=15; let y=margin;
   doc.setFillColor(26,26,46);doc.rect(0,0,210,30,'F');
   doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont('helvetica','bold');
-  doc.text(`AttendPro - ${bizName()}`,margin,13);
+  doc.text(`HazriPro - ${bizName()}`,margin,13);
   doc.setFontSize(9);doc.setFont('helvetica','normal');
   doc.text(`${u.name} - Hisab Summary`,margin,21);
   doc.text(`Generated: ${fmtDate(todayStr())}`,210-margin,21,{align:'right'});
@@ -4621,7 +4621,7 @@ async function exportDetailPDF(userId, ym) {
 
   doc.setFillColor(26,26,46);doc.rect(0,0,210,30,'F');
   doc.setTextColor(255,255,255);doc.setFontSize(13);doc.setFont('helvetica','bold');
-  doc.text(`AttendPro - ${bizName()}`,margin,13);
+  doc.text(`HazriPro - ${bizName()}`,margin,13);
   doc.setFontSize(9);doc.setFont('helvetica','normal');
   doc.text(`${u.name} - ${monthLabel}`,margin,21);
   doc.text(`Generated: ${fmtDate(todayStr())}`,210-margin,21,{align:'right'});
@@ -5896,7 +5896,7 @@ async function exportLedgerPDF() {
   doc.rect(0, 0, 210, 30, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(16); doc.setFont('helvetica', 'bold');
-  doc.text(`AttendPro — ${bizName()}`, margin, 13);
+  doc.text(`HazriPro — ${bizName()}`, margin, 13);
   doc.setFontSize(10); doc.setFont('helvetica', 'normal');
   doc.text('Employee Ledger Statement', margin, 21);
   doc.text(`Generated: ${fmtDate(todayStr())}`, 210 - margin, 21, { align: 'right' });
@@ -6463,6 +6463,13 @@ onAuthStateChanged(auth, async fbUser => {
     <div class="modal-head"><div class="modal-title">What's new</div><button class="x-btn" onclick="closeModal('whatsNewModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
     <div class="wn">
     <div class="wn-entry new">
+      <div class="wn-top"><span class="wn-ver">v1.4.1</span><span class="wn-date">December 2026 — a new name</span></div>
+      <ul>
+        <li>✨ <b>The app is now called HazriPro</b> — same app, same logins, same data. Made by AppCentric</li>
+        <li>🌐 Its new address will be <b>hazripro.appcentrik.in</b> — you'll be told when it's ready; the old address will take you there</li>
+      </ul>
+    </div>
+    <div class="wn-entry">
       <div class="wn-top"><span class="wn-ver">v1.4.0</span><span class="wn-date">December 2026 — business code</span></div>
       <ul>
         <li>🔑 <b>Business code on the sign-in screen</b> — each business has its own, and the app remembers it on each device. If you were already using the app, you can leave it empty</li>

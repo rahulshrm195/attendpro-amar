@@ -1,7 +1,7 @@
 {
-  "name": "AttendPro — Amar Furniture",
-  "short_name": "AttendPro",
-  "description": "HR & Attendance Management for Amar Furniture",
+  "name": "HazriPro",
+  "short_name": "HazriPro",
+  "description": "Staff attendance, advances and hisab for your business — by AppCentric",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F4F0EA",
