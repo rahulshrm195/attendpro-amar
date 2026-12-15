@@ -1,4 +1,4 @@
-# AttendPro — Roadmap & Notes
+# HazriPro (formerly AttendPro) — Roadmap & Notes
 
 ## Releases
 - **v1.1.0** (18 Nov 2026) — secure login + security rules: released (Email/Password on, logins secured, rules published).
@@ -25,6 +25,7 @@
   left / paid till, staff, price, last active), New business (record + first admin login + welcome message / WhatsApp),
   +15 days trial, record payment, pause / resume (paused business can't sign in). Business code at login; user IDs
   per business (`userId@{code}.users…`, Amar keeps its old logins). **Owner publishes the updated rules.**
+- **v1.4.1** — renamed to **HazriPro** (app, manifest, Help, PDFs, welcome message); address move to hazripro.appcentrik.in prepared.
 
 ## SaaS plan (agreed 15 Dec 2026)
 
@@ -72,8 +73,11 @@ Made (15 Dec 2026):
   hand (marked paid in the seller dashboard); Razorpay automation in Phase 4.
 - **Customers' needs:** same as Amar Furniture for now — the current app as it is.
 
+- **Product name: HazriPro** (AppCentric's …Pro family: DispatchPro, LathePro). **Address: hazripro.appcentrik.in**
+  (appcentrik.in DNS at Hostinger; attendpro.amarfurniture.in is on Cloudflare → redirect rule to the new address).
+
 Still needed:
-- Product name and web address — before Phase 3.
+- (none for Phase 3a)
 
 ## Planned features
 

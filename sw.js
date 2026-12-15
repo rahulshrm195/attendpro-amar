@@ -1,9 +1,9 @@
 // ══════════════════════════════════════════
-// AttendPro Service Worker
+// HazriPro Service Worker
 // Version: 1.2.3
 // ══════════════════════════════════════════
 
-const CACHE_NAME = 'attendpro-v1.4.0';   // bump on each release (with APP_VERSION in index.html)
+const CACHE_NAME = 'hazripro-v1.4.1';   // bump on each release (with APP_VERSION in index.html)
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -68,7 +68,7 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
-    self.registration.showNotification(data.title || 'AttendPro', {
+    self.registration.showNotification(data.title || 'HazriPro', {
       body: data.body || '',
       icon: '/icon-192x192.png',
       badge: '/icon-192x192.png',

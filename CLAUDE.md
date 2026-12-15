@@ -1,9 +1,12 @@
-# AttendPro — Amar Furniture (notes for Claude)
+# HazriPro (by AppCentric) — notes for Claude
 
-Staff attendance, advances and hisab for Amar Furniture. A single-page PWA on GitHub Pages
-(`CNAME` → attendpro.amarfurniture.in) with Firebase Auth + Firestore. No build step.
+**HazriPro** (formerly AttendPro, built for Amar Furniture — its first business) keeps staff attendance, advances and
+hisab for small businesses. Sold by **AppCentric**. A single-page PWA on GitHub Pages with Firebase Auth + Firestore.
+No build step. Address: `CNAME` → attendpro.amarfurniture.in today; moving to **hazripro.appcentrik.in** (DNS at
+Hostinger: CNAME `hazripro` → `rahulshrm195.github.io`; the old address, behind Cloudflare, redirects there).
+Internal login emails stay `…@users.attendpro.amarfurniture.in` (never rename — every login would break).
 
-**Direction (Dec 2026): AttendPro is becoming a SaaS for many businesses** — see "SaaS plan" in `ROADMAP.md`
+**Direction (Dec 2026): HazriPro is becoming a SaaS for many businesses** — see "SaaS plan" in `ROADMAP.md`
 (the owner's six points and the phases). Build every new feature so it works per business (no new hard-coded
 "Amar Furniture", settings that differ between businesses go in business settings), and keep the Help guide
 product-neutral.
