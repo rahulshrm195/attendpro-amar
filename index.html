@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AttendPro">
-<title>AttendPro — Amar Furniture</title>
+<title>AttendPro</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192x192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -337,6 +337,8 @@ select.inp,.form-row select{appearance:none;background-image:url("data:image/svg
 #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);z-index:900;padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:all .3s var(--spring);
   background:var(--btn-dark);color:var(--btn-dark-ink);box-shadow:var(--btn-gloss),0 14px 30px -10px rgba(0,0,0,.5);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#appLoader .loader-msg{max-width:320px;text-align:center;font-size:13.5px;line-height:1.45;padding:0 20px}
+#appLoader .loader-msg:empty{display:none}
 #appLoader{position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(23,22,15,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#FAF9F5;font-weight:700}
 .spinner{width:28px;height:28px;border:3px solid rgba(255,255,255,.25);border-top-color:var(--clay-fill);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -829,7 +831,7 @@ button.set-row:hover{background:var(--row-hover)}
 <div id="loginScreen" class="screen active">
   <div class="login-brand">
     <div class="brand-tile lg"><i data-i="logo" data-s="26"></i></div>
-    <div><div class="brand-name">AttendPro</div><div class="brand-sub">Amar Furniture <span class="brand-ver">v1.2.9</span></div></div>
+    <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.3.0</span></div></div>
   </div>
   <div class="login-card">
     <h2>Welcome back</h2>
@@ -845,7 +847,7 @@ button.set-row:hover{background:var(--row-hover)}
     <button class="btn-primary btn-block" id="loginBtn" onclick="doLogin()" disabled style="opacity:0.6">Loading...</button>
     <div class="login-error" id="loginError">Invalid user ID or password</div>
   </div>
-  <div class="login-foot">Amar Furniture · Bhiwandi</div>
+  <div class="login-foot" id="loginFoot"></div>
 </div>
 
 <!-- ══════════ APP ══════════ -->
@@ -855,11 +857,11 @@ button.set-row:hover{background:var(--row-hover)}
   <aside class="rail" id="rail" aria-label="Main menu">
     <div class="rail-brand">
       <div class="brand-tile"><i data-i="logo" data-s="20"></i></div>
-      <div><div class="brand-name">AttendPro</div><div class="brand-sub">Amar Furniture <span class="brand-ver">v1.2.9</span></div></div>
+      <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.3.0</span></div></div>
     </div>
     <div class="shop-card staff-only">
       <div class="live"><span>Live</span><span id="shopDate"></span></div>
-      <b>Amar Furniture</b>
+      <b class="biz-name"></b>
       <span id="shopLine">—</span>
       <div class="shop-bar"><i id="shopBar" style="width:0"></i></div>
     </div>
@@ -902,7 +904,7 @@ button.set-row:hover{background:var(--row-hover)}
         <div class="brand-tile"><i data-i="logo" data-s="20"></i><span class="burger"><i data-i="menu" data-s="10" data-w="3"></i></span></div>
         <div class="brand-name" id="cmdTitle">Today</div>
       </div>
-      <div class="crumb">Amar Furniture&nbsp;&nbsp;/&nbsp;&nbsp;<b id="crumbTitle">Today</b></div>
+      <div class="crumb"><span class="biz-name"></span>&nbsp;&nbsp;/&nbsp;&nbsp;<b id="crumbTitle">Today</b></div>
       <div class="sp"></div>
       <div class="search staff-only" id="searchBox">
         <i data-i="search" data-s="16"></i>
@@ -1508,7 +1510,7 @@ button.set-row:hover{background:var(--row-hover)}
 // VERSION — bump on every release (with CACHE_NAME in sw.js and a What's New entry).
 // The self-update below compares this with the live index.html.
 // ══════════════════════════════════════════
-const APP_VERSION = 'v1.2.9';
+const APP_VERSION = 'v1.3.0';
 document.querySelectorAll('.brand-ver').forEach(e => { e.textContent = APP_VERSION; });
 
 // ══════════════════════════════════════════
@@ -1977,6 +1979,7 @@ on a computer, a phone or both — and every change shows up on all devices with
 `},
 { id:'privacy', group:'Reference', title:'Privacy & security', roles:'all', body:`
 <ul>
+  <li>Every business has its own private space: its staff, attendance, advances and hisab can never be seen by another business using the app.</li>
   <li>Everyone signs in with their own account. Each role only sees what it should — employees see only their own attendance, requests and balance.</li>
   <li>These limits are enforced by the database's security rules, so they can't be bypassed from a browser.</li>
   <li>Passwords are not stored with staff records; only the admin can see them, to help staff who forget.</li>
@@ -2056,6 +2059,21 @@ function loginEmail(userId) {
 // Firebase requires >= 6 chars; a fixed prefix keeps existing short passwords working.
 function authPassword(p) { return 'attendpro:' + String(p || ''); }
 
+// ══════════════════════════════════════════
+// BUSINESS (SaaS, Phase 1) — every business's data lives under orgs/{orgId}/…
+// uidMap/{authUid}.orgId says which business a login belongs to. Logins without an orgId are the data from
+// before the SaaS (top-level collections) until the admin's one-time move (moveIntoBusiness).
+// ══════════════════════════════════════════
+const LEGACY_ORG = { id: 'amar', name: 'Amar Furniture', code: 'amar', city: 'Bhiwandi' };   // the first business
+const MOVE_COLLECTIONS = ['users', 'attendance', 'advances', 'requests', 'notifications', 'credentials'];
+let ORG_ID  = null;      // set at sign-in
+let orgInfo = null;      // orgs/{ORG_ID}: { name, code, city, move: { state } }
+function C(name)     { return ORG_ID ? collection(db, 'orgs', ORG_ID, name) : collection(db, name); }
+function D(name, id) { return ORG_ID ? doc(db, 'orgs', ORG_ID, name, id) : doc(db, name, id); }
+// A login record — always carries the business (setDoc replaces the whole record)
+function uidMapRec(o) { return ORG_ID ? { ...o, orgId: ORG_ID } : o; }
+function bizName() { return orgInfo?.name || (ORG_ID ? '' : LEGACY_ORG.name); }
+
 // Create the Auth account, or sign in to it if it already exists (re-runs).
 async function createOrSignIn(a, userId, pass) {
   try {
@@ -2071,9 +2089,9 @@ async function createOrSignIn(a, userId, pass) {
 // Link an Auth account to a staff record and move the password out of `users`.
 async function linkAccount(docId, data, uid, pass) {
   const role = data.role || 'employee';
-  await setDoc(doc(db, 'uidMap', uid), { userDocId: docId, role, active: data.active !== false });
-  await setDoc(doc(db, 'credentials', docId), { password: pass, role, uid, userId: data.userId });
-  await updateDoc(doc(db, 'users', docId), { authUid: uid, password: deleteField() });
+  await setDoc(doc(db, 'uidMap', uid), uidMapRec({ userDocId: docId, role, active: data.active !== false }));
+  await setDoc(D('credentials', docId), { password: pass, role, uid, userId: data.userId });
+  await updateDoc(D('users', docId), { authUid: uid, password: deleteField() });
   const creds = getData('credentials', {});
   creds[docId] = { password: pass, role, uid, userId: data.userId };
   setCache('credentials', creds);
@@ -2089,14 +2107,15 @@ function setCache(key, val) { _cache[key] = val; }
 // ══════════════════════════════════════════
 // LOADER
 // ══════════════════════════════════════════
-function showLoader(on) {
+function showLoader(on, msg) {
   let el = document.getElementById('appLoader');
   if (!el) {
     el = document.createElement('div');
     el.id = 'appLoader';
-    el.innerHTML = `<div class="brand-tile lg">${svgi('logo', 26)}</div><div class="spinner"></div>`;
+    el.innerHTML = `<div class="brand-tile lg">${svgi('logo', 26)}</div><div class="spinner"></div><div class="loader-msg"></div>`;
     document.body.appendChild(el);
   }
+  el.querySelector('.loader-msg').textContent = on && msg ? msg : '';
   el.style.display = on ? 'flex' : 'none';
 }
 
@@ -2148,17 +2167,17 @@ function startLiveData(profile) {
   const staffRole = isStaffRole(profile);
   const mine = profile.userDocId;
   const sources = staffRole ? [
-    ['users',         collection(db, 'users')],
-    ['attendance',    collection(db, 'attendance')],
-    ['advances',      collection(db, 'advances')],
-    ['requests',      collection(db, 'requests')],
-    ['notifications', collection(db, 'notifications')]
+    ['users',         C('users')],
+    ['attendance',    C('attendance')],
+    ['advances',      C('advances')],
+    ['requests',      C('requests')],
+    ['notifications', C('notifications')]
   ] : [
-    ['users',         doc(db, 'users', mine)],
-    ['attendance',    doc(db, 'attendance', mine)],
-    ['advances',      query(collection(db, 'advances'),      where('userId', '==', mine))],
-    ['requests',      query(collection(db, 'requests'),      where('userId', '==', mine))],
-    ['notifications', query(collection(db, 'notifications'), where('for', '==', mine))]
+    ['users',         D('users', mine)],
+    ['attendance',    D('attendance', mine)],
+    ['advances',      query(C('advances'),      where('userId', '==', mine))],
+    ['requests',      query(C('requests'),      where('userId', '==', mine))],
+    ['notifications', query(C('notifications'), where('for', '==', mine))]
   ];
   const firstLoads = sources.map(([key, ref]) => new Promise((resolve, reject) => {
     let first = true;
@@ -2181,9 +2200,73 @@ function startLiveData(profile) {
       if (!snap.exists()) forceLogout('This login has been removed. Please contact admin.');
       else if (p.active === false) forceLogout('Your account has been deactivated. Please contact admin.');
       else if (p.role !== profile.role) forceLogout('Your role was changed — please log in again.');
+      else if ((p.orgId || null) !== (profile.orgId || null)) location.reload();   // the data moved into its business
     }, () => {}));
   }
   return Promise.all(firstLoads);
+}
+
+// One-time move of the pre-SaaS data into its business (orgs/amar). Admin only; safe to run again (it resumes).
+// Order: business record (fails while the old rules are live → nothing changes) → every login gets the orgId
+// (the old data is frozen from then on) → copy each collection with the same ids → check counts → done.
+let moveNotReady = false;
+async function moveIntoBusiness(uid) {
+  const orgId = LEGACY_ORG.id, orgRef = doc(db, 'orgs', orgId), now = () => new Date().toISOString();
+  try {
+    const snap = await getDoc(orgRef);
+    if (!snap.exists()) await setDoc(orgRef, { name: LEGACY_ORG.name, code: LEGACY_ORG.code, city: LEGACY_ORG.city, createdAt: now(), move: { state: 'copying', startedAt: now() } });
+    else if (snap.data().move?.state === 'done') { await setDoc(doc(db, 'uidMap', uid), { orgId }, { merge: true }); return true; }
+  } catch (e) {
+    console.warn('Business space not ready yet — publish the new security rules first', e);
+    moveNotReady = true;
+    return false;
+  }
+  showLoader(true, 'Moving your data into its own business space… This takes a minute — please keep the app open.');
+  // Logins: own first, then everyone with a login (users.authUid)
+  await setDoc(doc(db, 'uidMap', uid), { orgId }, { merge: true });
+  const legacyUsers = await getDocs(collection(db, 'users'));
+  for (const d of legacyUsers.docs) {
+    const a = d.data().authUid;
+    if (a && a !== uid) await updateDoc(doc(db, 'uidMap', a), { orgId }).catch(e => console.warn('login not moved', d.id, e.code));
+  }
+  // Copy (same document ids). Passwords of logins not secured yet go to credentials (admin-only), never users.
+  const counts = {}, pendingPw = {};
+  let credIds = new Set();
+  for (const name of MOVE_COLLECTIONS) {
+    const snap = name === 'users' ? legacyUsers : await getDocs(collection(db, name));
+    counts[name] = snap.size;
+    if (name === 'credentials') credIds = new Set(snap.docs.map(d => d.id));
+    let batch = writeBatch(db), k = 0;
+    for (const d of snap.docs) {
+      let data = d.data();
+      if (name === 'users' && 'password' in data) { const { password, ...rest } = data; pendingPw[d.id] = { password, role: data.role || 'employee', userId: data.userId }; data = rest; }
+      batch.set(doc(db, 'orgs', orgId, name, d.id), data);
+      if (++k % 400 === 0) { await batch.commit(); batch = writeBatch(db); }
+    }
+    await batch.commit();
+  }
+  for (const [id, c] of Object.entries(pendingPw)) {
+    if (!credIds.has(id)) await setDoc(doc(db, 'orgs', orgId, 'credentials', id), c);
+  }
+  for (const name of MOVE_COLLECTIONS) {
+    const n = (await getDocs(collection(db, 'orgs', orgId, name))).size;
+    if (n < counts[name]) throw new Error(`Only ${n} of ${counts[name]} ${name} moved`);
+  }
+  await setDoc(orgRef, { move: { state: 'done', doneAt: now(), counts } }, { merge: true });
+  console.info('Moved into business', orgId, counts);
+  return true;
+}
+// Open the business; while its data is still being moved (by the admin on another device), wait
+async function openBusiness() {
+  const ref = doc(db, 'orgs', ORG_ID);
+  let snap = await getDoc(ref);
+  orgInfo = snap.data() || null;
+  if (orgInfo?.move?.state !== 'copying') return;
+  showLoader(true, 'Your admin is moving the data into its own business space. This takes a minute…');
+  await new Promise(resolve => {
+    const stop = onSnapshot(ref, s => { orgInfo = s.data() || null; if (orgInfo?.move?.state !== 'copying') { stop(); resolve(); } }, () => resolve());
+    setTimeout(() => { stop(); resolve(); }, 5 * 60 * 1000);
+  });
 }
 
 async function loadAllData(profile) {
@@ -2191,7 +2274,7 @@ async function loadAllData(profile) {
   // Saved staff passwords: admin only, loaded once (only admin changes them)
   const creds = {};
   if (profile.role === 'admin') {
-    try { (await getDocs(collection(db, 'credentials'))).forEach(d => { creds[d.id] = d.data(); }); }
+    try { (await getDocs(C('credentials'))).forEach(d => { creds[d.id] = d.data(); }); }
     catch (e) { console.warn('credentials not readable', e); }
   }
   setCache('credentials', creds);
@@ -2254,7 +2337,7 @@ document.addEventListener('input', () => { if (pendingRefresh) scheduleRefresh()
 // FIRESTORE WRITE HELPERS
 // ══════════════════════════════════════════
 async function saveUserDoc(userId, data) {
-  await setDoc(doc(db, 'users', userId), data, { merge: true });
+  await setDoc(D('users', userId), data, { merge: true });
   const users = getData('users', []);
   const idx = users.findIndex(u => u.id === userId);
   const fullData = { id: userId, ...data };
@@ -2263,7 +2346,7 @@ async function saveUserDoc(userId, data) {
   setCache('users', users);
 }
 async function deleteUserDoc(userId) {
-  await deleteDoc(doc(db, 'users', userId));
+  await deleteDoc(D('users', userId));
   setCache('users', getData('users', []).filter(u => u.id !== userId));
 }
 // Staff: a day's value and its paid-leave tick, written together (pl false removes the tick)
@@ -2273,7 +2356,7 @@ async function saveDay(userId, date, value, pl) {
   att[userId][date] = value;
   if (pl) att[userId][plKey(date)] = true; else delete att[userId][plKey(date)];
   setCache('attendance', att);
-  await setDoc(doc(db, 'attendance', userId), { [date]: value, [plKey(date)]: pl ? true : deleteField() }, { merge: true });
+  await setDoc(D('attendance', userId), { [date]: value, [plKey(date)]: pl ? true : deleteField() }, { merge: true });
 }
 async function saveAttendance(userId, date, value) {
   const att = getData('attendance', {});
@@ -2281,7 +2364,7 @@ async function saveAttendance(userId, date, value) {
   att[userId][date] = value;
   setCache('attendance', att);
   // Firestore field key can't have slashes — date is YYYY-MM-DD, fine
-  await setDoc(doc(db, 'attendance', userId), { [date]: value }, { merge: true });
+  await setDoc(D('attendance', userId), { [date]: value }, { merge: true });
 }
 async function saveRemark(userId, date, remark) {
   const att = getData('attendance', {});
@@ -2294,33 +2377,33 @@ async function saveRemark(userId, date, remark) {
   }
   setCache('attendance', att);
   if (remark) {
-    await setDoc(doc(db, 'attendance', userId), { [key]: remark }, { merge: true });
+    await setDoc(D('attendance', userId), { [key]: remark }, { merge: true });
   } else {
-    try { await updateDoc(doc(db, 'attendance', userId), { [key]: deleteField() }); } catch(e) {}
+    try { await updateDoc(D('attendance', userId), { [key]: deleteField() }); } catch(e) {}
   }
 }
 
 async function addAdvance(data) {
-  const ref = await addDoc(collection(db, 'advances'), data);
+  const ref = await addDoc(C('advances'), data);
   const advances = getData('advances', []);
   if (!advances.some(a => a.id === ref.id)) advances.push({ id: ref.id, ...data });
   setCache('advances', advances);
 }
 async function addRequestDoc(data) {
-  const ref = await addDoc(collection(db, 'requests'), data);
+  const ref = await addDoc(C('requests'), data);
   const requests = getData('requests', []);
   if (!requests.some(r => r.id === ref.id)) requests.push({ id: ref.id, ...data });
   setCache('requests', requests);
 }
 async function updateRequestDoc(reqId, data) {
-  await updateDoc(doc(db, 'requests', reqId), data);
+  await updateDoc(D('requests', reqId), data);
   const requests = getData('requests', []);
   const idx = requests.findIndex(r => r.id === reqId);
   if (idx >= 0) requests[idx] = { ...requests[idx], ...data };
   setCache('requests', requests);
 }
 async function addNotifDoc(data) {
-  const ref = await addDoc(collection(db, 'notifications'), data);
+  const ref = await addDoc(C('notifications'), data);
   const notifs = getData('notifications', []);
   if (!notifs.some(n => n.id === ref.id)) notifs.unshift({ id: ref.id, ...data });
   setCache('notifications', notifs);
@@ -2330,7 +2413,7 @@ async function markNotifsRead() {
   for (const n of notifs) {
     if (!n.read && isMyNotif(n)) {
       n.read = true;
-      try { await updateDoc(doc(db, 'notifications', n.id), { read: true }); } catch(e) {}
+      try { await updateDoc(D('notifications', n.id), { read: true }); } catch(e) {}
     }
   }
   setCache('notifications', notifs);
@@ -2449,7 +2532,7 @@ function showLoginScreen() {
 // rules are live this query is denied and we simply return null.
 async function legacyLogin(id, pass) {
   let snap;
-  try { snap = await getDocs(query(collection(db, 'users'), where('userId', '==', id))); }
+  try { snap = await getDocs(query(C('users'), where('userId', '==', id))); }
   catch (e) { return null; }
   const d = snap.docs.find(x => x.data().password !== undefined && x.data().password === pass);
   if (!d) return null;
@@ -2504,6 +2587,16 @@ async function enterApp(fbUser) {
       showLoginError('Your account has been deactivated. Please contact admin.');
       return;
     }
+    // Which business: the admin moves the pre-SaaS data into its business once (or finishes a move that stopped)
+    ORG_ID = profile.orgId || null;
+    moveNotReady = false;
+    if (ORG_ID) await openBusiness();
+    if (profile.role === 'admin' && (!ORG_ID || orgInfo?.move?.state === 'copying') && await moveIntoBusiness(fbUser.uid)) {
+      ORG_ID = profile.orgId = LEGACY_ORG.id;
+      await openBusiness();
+    }
+    showLoader(true);
+    try { localStorage.setItem('ap-biz', JSON.stringify({ name: bizName(), city: orgInfo?.city || (ORG_ID ? '' : LEGACY_ORG.city) })); } catch (e) {}
     await loadAllData(profile);
     const u = getData('users', []).find(x => x.id === profile.userDocId);
     if (!u) {
@@ -2529,6 +2622,7 @@ async function doLogout() {
   stopLiveData();
   currentUser = null;
   pendingRefresh = false; hisabDetailOpen = null; hisabWageOverrides = {};
+  ORG_ID = null; orgInfo = null;
   Object.keys(_cache).forEach(k => delete _cache[k]);
   await signOut(auth).catch(() => {});
   document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
@@ -2536,6 +2630,7 @@ async function doLogout() {
   showLoginScreen();
   document.getElementById('loginId').value = '';
   document.getElementById('loginPass').value = '';
+  showBizName();
 }
 
 // ══════════════════════════════════════════
@@ -2568,7 +2663,19 @@ function checkNightSummary() {
   setTimeout(() => alert(lines), 1000);
 }
 
+// Business name everywhere it shows (sidebar, crumb, shop card, login screen)
+function showBizName() {
+  let last = {};
+  try { last = JSON.parse(localStorage.getItem('ap-biz') || '{}'); } catch (e) {}
+  const name = (currentUser ? bizName() : '') || last.name || '';
+  document.querySelectorAll('.biz-name').forEach(el => { el.textContent = name; });
+  const foot = document.getElementById('loginFoot');
+  if (foot) foot.textContent = [last.name, last.city].filter(Boolean).join(' · ');
+}
+showBizName();
+
 function startApp() {
+  showBizName();
   document.getElementById('loginScreen').classList.remove('active');
   document.getElementById('appScreen').classList.add('active');
 
@@ -2610,6 +2717,8 @@ function startApp() {
   checkNightSummary();
   syncOpeningBalanceDates();
   syncPaidLeaveValues();
+  if (moveNotReady && currentUser.role === 'admin')
+    setTimeout(() => showToast('ℹ️ Business space not set up yet — publish the new security rules in Firebase, then sign in again'), 1500);
 }
 
 function setupNav() {
@@ -2681,7 +2790,7 @@ function syncNav() {
   const title = NAV_TITLES[key] || 'AttendPro';
   document.getElementById('crumbTitle').textContent = title;
   document.getElementById('cmdTitle').textContent = title;
-  document.title = `${title} · AttendPro — Amar Furniture`;
+  document.title = `${title} · AttendPro${bizName() ? ' — ' + bizName() : ''}`;
 }
 
 // Live counters in the menu and the shop card
@@ -3311,7 +3420,7 @@ async function doClearAtt(userId, date = dailySelectedDate) {
     delete att[userId][plKey(date)];
     setCache('attendance', att);
     try {
-      await updateDoc(doc(db, 'attendance', userId), { [date]: deleteField(), [plKey(date)]: deleteField() });
+      await updateDoc(D('attendance', userId), { [date]: deleteField(), [plKey(date)]: deleteField() });
     } catch(e) {
       console.log('Clear att error:', e);
     }
@@ -3472,7 +3581,7 @@ async function writeAttendance(changes, valueOf, plOf, remarkOf) {
       const rk = c.date + '_remark';
       if (r) { att[c.userId][rk] = r; fields[rk] = r; } else { delete att[c.userId][rk]; fields[rk] = deleteField(); }
     }
-    batch.set(doc(db, 'attendance', c.userId), fields, { merge: true });
+    batch.set(D('attendance', c.userId), fields, { merge: true });
   });
   setCache('attendance', att);
   await batch.commit();
@@ -3617,7 +3726,7 @@ async function deleteAdvanceChip(advId) {
   if (!confirm(`Delete ₹${Number(amount).toLocaleString('en-IN')} advance for ${empName}?\nThis cannot be undone.`)) return;
   showLoader(true);
   try {
-    await deleteDoc(doc(db, 'advances', advId));
+    await deleteDoc(D('advances', advId));
     const advances = getData('advances', []).filter(a => a.id !== advId);
     setCache('advances', advances);
     showToast('✅ Advance deleted');
@@ -4149,7 +4258,7 @@ async function exportHisabPDF(userId) {
   const margin=15; let y=margin;
   doc.setFillColor(26,26,46);doc.rect(0,0,210,30,'F');
   doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont('helvetica','bold');
-  doc.text('AttendPro - Amar Furniture',margin,13);
+  doc.text(`AttendPro - ${bizName()}`,margin,13);
   doc.setFontSize(9);doc.setFont('helvetica','normal');
   doc.text(`${u.name} - Hisab Summary`,margin,21);
   doc.text(`Generated: ${fmtDate(todayStr())}`,210-margin,21,{align:'right'});
@@ -4226,7 +4335,7 @@ async function exportDetailPDF(userId, ym) {
 
   doc.setFillColor(26,26,46);doc.rect(0,0,210,30,'F');
   doc.setTextColor(255,255,255);doc.setFontSize(13);doc.setFont('helvetica','bold');
-  doc.text('AttendPro - Amar Furniture',margin,13);
+  doc.text(`AttendPro - ${bizName()}`,margin,13);
   doc.setFontSize(9);doc.setFont('helvetica','normal');
   doc.text(`${u.name} - ${monthLabel}`,margin,21);
   doc.text(`Generated: ${fmtDate(todayStr())}`,210-margin,21,{align:'right'});
@@ -4478,7 +4587,7 @@ async function saveStaff() {
     const active = old?.active !== false;
     if (loginLocked) {
       // Manager: profile/wage/role only — keep the login exactly as it is
-      if (old?.authUid) await setDoc(doc(db, 'uidMap', old.authUid), { userDocId: editingStaffId, role, active });
+      if (old?.authUid) await setDoc(doc(db, 'uidMap', old.authUid), uidMapRec({ userDocId: editingStaffId, role, active }));
     } else if (old?.authUid && oldCred) {
       let uid = old.authUid;
       const loginChanged = loginEmail(old.userId) !== loginEmail(userId);
@@ -4502,8 +4611,8 @@ async function saveStaff() {
         }
       }
       data.authUid = uid;
-      await setDoc(doc(db, 'uidMap', uid), { userDocId: editingStaffId, role, active });
-      await setDoc(doc(db, 'credentials', editingStaffId), { password: pass, role, uid, userId });
+      await setDoc(doc(db, 'uidMap', uid), uidMapRec({ userDocId: editingStaffId, role, active }));
+      await setDoc(D('credentials', editingStaffId), { password: pass, role, uid, userId });
       getData('credentials', {})[editingStaffId] = { password: pass, role, uid, userId };
     } else {
       // Not yet migrated to secure login — keep legacy field until "Secure staff logins" runs
@@ -4523,8 +4632,8 @@ async function saveStaff() {
     }
     const data     = { name, phone, wage: Number(wage), role, userId, joinDate, color: COLORS[colorIdx], authUid: uid };
     await saveUserDoc(newId, data);
-    await setDoc(doc(db, 'uidMap', uid), { userDocId: newId, role, active: true });
-    await setDoc(doc(db, 'credentials', newId), { password: pass, role, uid, userId });
+    await setDoc(doc(db, 'uidMap', uid), uidMapRec({ userDocId: newId, role, active: true }));
+    await setDoc(D('credentials', newId), { password: pass, role, uid, userId });
     getData('credentials', {})[newId] = { password: pass, role, uid, userId };
     // Save opening balance if provided
     const openingBal = Number(document.getElementById('sfOpeningBal').value || 0);
@@ -4705,20 +4814,20 @@ async function doDeleteStaff(userId) {
       finally { await signOut(staffAuth).catch(() => {}); }
     }
     await tryDo('login link', () => deleteDoc(doc(db, 'uidMap', u.authUid)));
-    if (currentUser.role === 'admin') await tryDo('saved password', () => deleteDoc(doc(db, 'credentials', userId)));
+    if (currentUser.role === 'admin') await tryDo('saved password', () => deleteDoc(D('credentials', userId)));
   }
 
   // 2. Their records
-  await tryDo('attendance', () => deleteDoc(doc(db, 'attendance', userId)));
+  await tryDo('attendance', () => deleteDoc(D('attendance', userId)));
   for (const a of getData('advances', []).filter(a => a.userId === userId)) {
-    await tryDo('ledger entry', () => deleteDoc(doc(db, 'advances', a.id)));
+    await tryDo('ledger entry', () => deleteDoc(D('advances', a.id)));
   }
   for (const r of getData('requests', []).filter(r => r.userId === userId)) {
-    await tryDo('request', () => deleteDoc(doc(db, 'requests', r.id)));
+    await tryDo('request', () => deleteDoc(D('requests', r.id)));
   }
   for (const n of getData('notifications', []).filter(n => n.for === userId)) {
     // only admin may delete notifications; harmless to leave them for managers
-    try { await deleteDoc(doc(db, 'notifications', n.id)); } catch (e) {}
+    try { await deleteDoc(D('notifications', n.id)); } catch (e) {}
   }
 
   // 3. The staff record itself
@@ -4977,7 +5086,7 @@ async function saveEditedAttendance() {
 // ══════════════════════════════════════════
 function renderProfile() {
   document.getElementById('changePassBtn').style.display = currentUser.role==='admin' ? '' : 'none';
-  const needsMigration = currentUser.role === 'admin' && getData('users', []).some(u => u.password !== undefined);
+  const needsMigration = currentUser.role === 'admin' && pendingLogins().length > 0;
   document.getElementById('migrateBtn').style.display = needsMigration ? '' : 'none';
   const big = document.getElementById('profileAvatarBig');
   big.textContent      = (currentUser.name || '?')[0].toUpperCase();
@@ -5106,7 +5215,7 @@ async function saveNewPassword() {
   }
   try {
     await updatePassword(fbUser, authPassword(nw));
-    await setDoc(doc(db, 'credentials', currentUser.id), { password: nw }, { merge: true });
+    await setDoc(D('credentials', currentUser.id), { password: nw }, { merge: true });
   } catch (e) {
     showLoader(false);
     showToast('⚠️ Could not update password');
@@ -5499,7 +5608,7 @@ async function exportLedgerPDF() {
   doc.rect(0, 0, 210, 30, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(16); doc.setFont('helvetica', 'bold');
-  doc.text('AttendPro — Amar Furniture', margin, 13);
+  doc.text(`AttendPro — ${bizName()}`, margin, 13);
   doc.setFontSize(10); doc.setFont('helvetica', 'normal');
   doc.text('Employee Ledger Statement', margin, 21);
   doc.text(`Generated: ${fmtDate(todayStr())}`, 210 - margin, 21, { align: 'right' });
@@ -5817,7 +5926,7 @@ async function saveOpeningBalance() {
   showLoader(true);
   try {
     if (editingObId) {
-      await updateDoc(doc(db, 'advances', editingObId), data);
+      await updateDoc(D('advances', editingObId), data);
       const advances = getData('advances', []);
       const a = advances.find(x => x.id === editingObId);
       if (a) Object.assign(a, data);
@@ -5848,7 +5957,7 @@ async function syncOpeningBalanceDates() {
   const batch = writeBatch(db);
   fix.forEach(a => {
     const j = users.find(u => u.id === a.userId).joinDate;
-    batch.update(doc(db, 'advances', a.id), { date: j, month: j.slice(0, 7) });
+    batch.update(D('advances', a.id), { date: j, month: j.slice(0, 7) });
     a.date = j; a.month = j.slice(0, 7);
   });
   try { await batch.commit(); setCache('advances', advances); console.info(`Opening balances dated on join date: ${fix.length}`); }
@@ -5859,7 +5968,7 @@ async function deleteOpeningBalance(advId, userId) {
   if (!confirm('Delete this opening balance entry?\nThis cannot be undone.')) return;
   showLoader(true);
   try {
-    await deleteDoc(doc(db, 'advances', advId));
+    await deleteDoc(D('advances', advId));
     const advances = getData('advances', []).filter(a => a.id !== advId);
     setCache('advances', advances);
     showToast('✅ Opening balance deleted');
@@ -5879,7 +5988,7 @@ async function deactivateStaff(userId, skipConfirm = false) {
   if (!skipConfirm && !confirm(`Deactivate ${u.name}?\nThey will be hidden from Daily Mark and active staff list, and won't be able to log in.\nAll their data and ledger will remain intact.`)) return;
   showLoader(true);
   try {
-    await updateDoc(doc(db, 'users', userId), { active: false });
+    await updateDoc(D('users', userId), { active: false });
     // Blocks their login (enforced by the security rules too)
     if (u.authUid) await updateDoc(doc(db, 'uidMap', u.authUid), { active: false });
     const idx = users.findIndex(x => x.id === userId);
@@ -5900,7 +6009,7 @@ async function reactivateStaff(userId) {
   if (!confirm(`Reactivate ${u.name}?\nThey will appear in Daily Mark and active staff list again.`)) return;
   showLoader(true);
   try {
-    await updateDoc(doc(db, 'users', userId), { active: true });
+    await updateDoc(D('users', userId), { active: true });
     if (u.authUid) await updateDoc(doc(db, 'uidMap', u.authUid), { active: true });
     const idx = users.findIndex(x => x.id === userId);
     if (idx >= 0) users[idx].active = true;
@@ -5917,8 +6026,13 @@ async function reactivateStaff(userId) {
 // ONE-TIME MIGRATION — create Firebase Auth logins for all existing staff
 // Run by admin BEFORE publishing the new firestore.rules.
 // ══════════════════════════════════════════
+function pendingLogins() {
+  const creds = getData('credentials', {});
+  return getData('users', []).filter(u => u.password !== undefined || (!u.authUid && creds[u.id]?.password && !creds[u.id]?.uid))
+    .map(u => ({ ...u, password: u.password ?? creds[u.id].password }));
+}
 async function migrateAllAccounts() {
-  const pending = getData('users', []).filter(u => u.password !== undefined);
+  const pending = pendingLogins();
   if (pending.length === 0) { showToast('✅ All logins are already secured'); renderProfile(); return; }
   if (!confirm(`Create secure logins for ${pending.length} account(s)?\nEveryone keeps the same User ID and password.`)) return;
   showLoader(true);
@@ -5927,8 +6041,8 @@ async function migrateAllAccounts() {
     try {
       const cred = await createOrSignIn(staffAuth, u.userId, u.password);
       await linkAccount(u.id, u, cred.user.uid, u.password);
-      delete u.password;
-      u.authUid = cred.user.uid;
+      const cu = getData('users', []).find(x => x.id === u.id);
+      if (cu) { delete cu.password; cu.authUid = cred.user.uid; }
     } catch (e) {
       console.error('Migration failed for', u.userId, e);
       failed.push(`• ${u.name} (${u.userId}): ${e.code || e.message}`);
@@ -6060,6 +6174,14 @@ onAuthStateChanged(auth, async fbUser => {
     <div class="modal-head"><div class="modal-title">What's new</div><button class="x-btn" onclick="closeModal('whatsNewModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
     <div class="wn">
     <div class="wn-entry new">
+      <div class="wn-top"><span class="wn-ver">v1.3.0</span><span class="wn-date">December 2026 — ready for more businesses</span></div>
+      <ul>
+        <li>🏢 <b>Your business now has its own private space</b> — the first step to offering the app to other businesses. Each business's data is kept completely separate</li>
+        <li>✅ <b>Nothing changes for you</b> — same logins, same data, same screens. The admin's first sign-in moves the data once (about a minute); others wait a moment and carry on</li>
+        <li>🔒 Your data from before stays as a backup</li>
+      </ul>
+    </div>
+    <div class="wn-entry">
       <div class="wn-top"><span class="wn-ver">v1.2.9</span><span class="wn-date">November 2026 — reason for paid leave</span></div>
       <ul>
         <li>🌴 <b>Paid leave asks for a reason</b> (e.g. Diwali) — required, saved as the day's remark; reasons used before are one click</li>

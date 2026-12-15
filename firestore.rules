@@ -1,12 +1,17 @@
 rules_version = '2';
 
-// AttendPro — Firestore security rules
+// AttendPro — Firestore security rules (SaaS: one database, many businesses)
 //
 // Identity: every Firebase Auth user has a doc at uidMap/{authUid}
-//   { userDocId: "<id of their doc in users/>", role: "admin" | "manager" | "employee", active: bool }
-// Roles are read from uidMap (which only admin/manager can write), never from users/.
+//   { userDocId, role: "admin" | "manager" | "employee", active: bool, orgId: "<business id>" }
+// Roles and the business are read from uidMap (which only staff of that business can write), never from users/.
 //
-// Publish these ONLY AFTER the admin has run "🔐 Secure all staff logins" in the app.
+// Every business's data lives under orgs/{orgId}/… and only logins of that business can reach it.
+// Logins without an orgId belong to the data from before the SaaS (top-level collections). The admin moves that
+// data into orgs/amar once (moveIntoBusiness in index.html); from then on the old top-level data is a read-only
+// backup that only that business's admin can read.
+//
+// Publish these BEFORE the admin opens the app version that moves the data (v1.3.0).
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -23,6 +28,16 @@ service cloud.firestore {
     function isEmployee() { return role() == 'employee'; }
     function myId()       { return me().userDocId; }
     function isMe(docId)  { return hasProfile() && myId() == docId; }
+
+    // Business of this login ('' = not moved into a business yet) and of a login record
+    function myOrg()      { return hasProfile() ? me().get('orgId', '') : ''; }
+    function orgOf(rec)   { return rec.get('orgId', ''); }
+    function legacy()     { return hasProfile() && myOrg() == ''; }
+    function inOrg(orgId) { return hasProfile() && myOrg() == orgId; }
+    // The one business that used the app before it became a SaaS
+    function legacyOrg()  { return 'amar'; }
+    // Its admin may read the old top-level data (the move copies it; afterwards it's a backup)
+    function legacyBackupReader() { return isAdmin() && myOrg() in ['', legacyOrg()]; }
 
     // Data before / after this write (empty map when the doc doesn't exist yet)
     function before() { return resource == null ? {} : resource.data; }
@@ -41,71 +56,139 @@ service cloud.firestore {
       return request.resource.data.role != 'admin'
           && (resource == null || resource.data.role != 'admin');
     }
+    function staffMayWrite() {
+      return isAdmin() || (isStaff() && request.resource.data.role in ['employee', 'manager'] && managerSafe());
+    }
 
     // ── Login mapping ─────────────────────────────────────
     match /uidMap/{uid} {
       // own mapping stays readable so the app can say "your account is deactivated"
-      allow read:   if signedIn() && (request.auth.uid == uid || isStaff());
-      allow create, update: if isAdmin()
-        || (isStaff() && request.resource.data.role in ['employee', 'manager'] && managerSafe());
-      allow delete: if isAdmin() || (isStaff() && resource.data.role != 'admin');
+      allow read:   if signedIn() && (request.auth.uid == uid || (isStaff() && orgOf(resource.data) == myOrg()));
+      // only for your own business
+      allow create: if orgOf(request.resource.data) == myOrg() && staffMayWrite();
+      // same business, and the business can never change — except the one-time move of the logins from before
+      // the SaaS (no orgId) into the first business, done by its admin
+      allow update: if (orgOf(resource.data) == myOrg() && orgOf(request.resource.data) == myOrg() && staffMayWrite())
+        || (isAdmin() && myOrg() in ['', legacyOrg()] && orgOf(resource.data) == ''
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['orgId'])
+            && request.resource.data.orgId == legacyOrg());
+      allow delete: if orgOf(resource.data) == myOrg() && (isAdmin() || (isStaff() && resource.data.role != 'admin'));
     }
 
-    // ── Staff passwords: admin only (managers may only set the first one for new staff) ──
+    // ══ Businesses ═══════════════════════════════════════
+    match /orgs/{orgId} {
+      allow read:   if inOrg(orgId) || (orgId == legacyOrg() && legacyBackupReader());
+      // The first business is created by its own admin during the move; new businesses come with the
+      // seller dashboard (Phase 2).
+      allow create: if orgId == legacyOrg() && legacyBackupReader();
+      allow update: if inOrg(orgId) && isAdmin();
+      allow delete: if false;
+
+      function staffHere()   { return inOrg(orgId) && isStaff(); }
+      function adminHere()   { return inOrg(orgId) && isAdmin(); }
+      function meHere(docId) { return inOrg(orgId) && myId() == docId; }
+
+      // ── Staff passwords: admin only (managers may only set the first one for new staff) ──
+      match /credentials/{docId} {
+        allow read:   if adminHere() || meHere(docId);
+        allow create: if adminHere() || (staffHere() && request.resource.data.role in ['employee', 'manager']);
+        allow update: if adminHere() || (meHere(docId) && changedKeys().hasOnly(['password']));
+        allow delete: if adminHere();
+      }
+
+      // ── Staff records ─────────────────────────────────
+      match /users/{docId} {
+        allow read: if staffHere() || meHere(docId);
+        // Passwords must never be stored here
+        allow create, update: if !('password' in request.resource.data)
+          && (adminHere() || (staffHere() && managerSafe()));
+        allow delete: if adminHere() || (staffHere() && resource.data.role != 'admin');
+      }
+
+      // ── Attendance: doc per staff member, field per date ──
+      match /attendance/{docId} {
+        allow read:  if staffHere() || meHere(docId);
+        allow write: if staffHere();
+        // Employees: mark ONLY today, ONLY once, before 11 PM IST, allowed values only
+        allow create, update: if isEmployee() && meHere(docId)
+          && istNow().hours() < 23
+          && changedKeys().hasOnly([istToday()])
+          && !(istToday() in before())
+          && request.resource.data[istToday()] in [0, 0.5, 1, 1.5];
+      }
+
+      // ── Advances / deductions / settlements ───────────
+      match /advances/{id} {
+        allow read:  if staffHere() || (inOrg(orgId) && resource.data.userId == myId());
+        allow write: if staffHere();
+      }
+
+      // ── Leave & advance requests ──────────────────────
+      match /requests/{id} {
+        allow read:   if staffHere() || (inOrg(orgId) && resource.data.userId == myId());
+        allow create: if staffHere() || (inOrg(orgId)
+          && request.resource.data.userId == myId()
+          && request.resource.data.status == 'pending'
+          && request.resource.data.type in ['advance', 'leave']);
+        allow update, delete: if staffHere();
+      }
+
+      // ── In-app notifications ──────────────────────────
+      match /notifications/{id} {
+        allow read:   if staffHere() || (inOrg(orgId) && resource.data['for'] == myId());
+        allow create: if staffHere() || (inOrg(orgId) && request.resource.data['for'] == 'admin');
+        allow update: if staffHere() || (inOrg(orgId)
+          && resource.data['for'] == myId()
+          && changedKeys().hasOnly(['read']));
+        allow delete: if adminHere();
+      }
+    }
+
+    // ══ Data from before the SaaS (top level) ═══════════════
+    // Works as before for logins that haven't been moved into a business yet; once moved it is frozen
+    // (no writes) and only the first business's admin can read it as a backup.
     match /credentials/{docId} {
-      allow read: if isAdmin() || isMe(docId);
-      allow create: if isAdmin()
-        || (isStaff() && request.resource.data.role in ['employee', 'manager']);
-      allow update: if isAdmin()
-        || (isMe(docId) && changedKeys().hasOnly(['password']));
-      allow delete: if isAdmin();
+      allow read: if (legacy() && (isAdmin() || isMe(docId))) || legacyBackupReader();
+      allow create: if legacy() && (isAdmin()
+        || (isStaff() && request.resource.data.role in ['employee', 'manager']));
+      allow update: if legacy() && (isAdmin()
+        || (isMe(docId) && changedKeys().hasOnly(['password'])));
+      allow delete: if legacy() && isAdmin();
     }
-
-    // ── Staff records ─────────────────────────────────────
     match /users/{docId} {
-      allow read: if isStaff() || isMe(docId);
-      // Passwords must never be stored here again
-      allow create, update: if !('password' in request.resource.data)
+      allow read: if (legacy() && (isStaff() || isMe(docId))) || legacyBackupReader();
+      allow create, update: if legacy() && !('password' in request.resource.data)
         && (isAdmin() || (isStaff() && managerSafe()));
-      allow delete: if isAdmin() || (isStaff() && resource.data.role != 'admin');
+      allow delete: if legacy() && (isAdmin() || (isStaff() && resource.data.role != 'admin'));
     }
-
-    // ── Attendance: doc per staff member, field per date ──
     match /attendance/{docId} {
-      allow read: if isStaff() || isMe(docId);
-      allow write: if isStaff();
-      // Employees: mark ONLY today, ONLY once, before 11 PM IST, allowed values only
-      allow create, update: if isEmployee() && isMe(docId)
+      allow read: if (legacy() && (isStaff() || isMe(docId))) || legacyBackupReader();
+      allow write: if legacy() && isStaff();
+      allow create, update: if legacy() && isEmployee() && isMe(docId)
         && istNow().hours() < 23
         && changedKeys().hasOnly([istToday()])
         && !(istToday() in before())
         && request.resource.data[istToday()] in [0, 0.5, 1, 1.5];
     }
-
-    // ── Advances / deductions / settlements ───────────────
     match /advances/{id} {
-      allow read:  if isStaff() || (hasProfile() && resource.data.userId == myId());
-      allow write: if isStaff();
+      allow read:  if (legacy() && (isStaff() || resource.data.userId == myId())) || legacyBackupReader();
+      allow write: if legacy() && isStaff();
     }
-
-    // ── Leave & advance requests ──────────────────────────
     match /requests/{id} {
-      allow read:   if isStaff() || (hasProfile() && resource.data.userId == myId());
-      allow create: if isStaff() || (hasProfile()
-        && request.resource.data.userId == myId()
+      allow read:   if (legacy() && (isStaff() || resource.data.userId == myId())) || legacyBackupReader();
+      allow create: if legacy() && (isStaff() || (
+        request.resource.data.userId == myId()
         && request.resource.data.status == 'pending'
-        && request.resource.data.type in ['advance', 'leave']);
-      allow update, delete: if isStaff();
+        && request.resource.data.type in ['advance', 'leave']));
+      allow update, delete: if legacy() && isStaff();
     }
-
-    // ── In-app notifications ──────────────────────────────
     match /notifications/{id} {
-      allow read:   if isStaff() || (hasProfile() && resource.data['for'] == myId());
-      allow create: if isStaff() || (hasProfile() && request.resource.data['for'] == 'admin');
-      allow update: if isStaff() || (hasProfile()
-        && resource.data['for'] == myId()
-        && changedKeys().hasOnly(['read']));
-      allow delete: if isAdmin();
+      allow read:   if (legacy() && (isStaff() || resource.data['for'] == myId())) || legacyBackupReader();
+      allow create: if legacy() && (isStaff() || request.resource.data['for'] == 'admin');
+      allow update: if legacy() && (isStaff() || (
+        resource.data['for'] == myId()
+        && changedKeys().hasOnly(['read'])));
+      allow delete: if legacy() && isAdmin();
     }
 
     // Everything else: denied

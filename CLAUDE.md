@@ -92,6 +92,13 @@ product-neutral.
   value `'PL'` (= 1 + tick) is converted by `syncPaidLeaveValues()`; `attPay` still reads it. Employees can't mark it.
   Turning paid leave on always asks a reason (`askPlReason` → `savePlReason`, `#plReasonModal`), stored as the day's
   `_remark` via `writeAttendance(…, remarkOf)`; undo entries carry `prevRemark`. Never leave a paid-leave day without one.
+- **Businesses (SaaS, v1.3.0):** all data lives under `orgs/{orgId}/{users|attendance|advances|requests|notifications|credentials}`.
+  Always use `C(name)` / `D(name, id)` (never `collection(db, 'users')`); `uidMap/{authUid}` stays top-level and
+  carries `orgId` — write login records with `uidMapRec({...})` (setDoc replaces the record). `ORG_ID` / `orgInfo`
+  are set at sign-in; `bizName()` for the business name (`.biz-name` elements, PDFs, title). Logins without
+  `orgId` are the pre-SaaS data; the admin's sign-in runs `moveIntoBusiness()` once into `orgs/amar` (old data =
+  read-only backup). Rules: `inOrg(orgId)` everywhere under `orgs/`; top-level = legacy only. Tests: rt/test.mjs runs
+  every role check both ways + isolation/move checks; rt/move.cjs replays the real move.
 - Money: one calculation for every screen and PDF — `entryEffect`, `monthWork`, `computeHisab`,
   `buildLedger`. A regular "Deduct" is record-only; "Opening Balance (Pending Salary)" counts.
 - Opening balance (v1.2.6): an advances doc whose note contains "Opening Balance" (`isOpeningBal`, `OB_NOTE`):

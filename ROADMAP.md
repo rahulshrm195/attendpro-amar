@@ -18,6 +18,9 @@
 - **v1.2.7** — Paid leave ('PL'): paid as a full day, not present / absent; Daily Mark button + L / ⇧L, edit dialog, register code + count, calendars, Hisab month view, PDFs, Today.
 - **v1.2.8** — paid leave becomes a tick (`<date>_pl`) on any paid value instead of a sixth button; L toggles, ⇧L / Mark everyone for the team; edit-dialog tick; v1.2.7 'PL' values converted. Value keys with no row focused mark the first person not marked yet.
 - **v1.2.9** — paid leave needs a reason (dialog, saved as the day's remark; recent reasons one click; ⇧L asks once; Save all / edit dialog won't leave it empty; Ledger shows it).
+- **v1.3.0** — SaaS Phase 1: every business in its own space (`orgs/{orgId}/…`, `uidMap.orgId`), new tenant-isolated
+  rules (**owner publishes them before opening v1.3.0**), the admin's first sign-in moves Amar Furniture's data into
+  `orgs/amar` (old data kept as a read-only backup), business name from the business record instead of hard-coded.
 
 ## SaaS plan (agreed 15 Dec 2026)
 
@@ -41,7 +44,7 @@ product on these six points:
    extend a trial, pause an account, help a stuck customer.
 
 ### Phases
-- **Phase 1 — Business spaces (point 2).** Data under `orgs/{orgId}/…` (users, attendance, advances, requests,
+- ✅ **Phase 1 — Business spaces (point 2)** — v1.3.0. Data under `orgs/{orgId}/…` (users, attendance, advances, requests,
   notifications, credentials); `uidMap/{authUid}` gets `orgId`; rules rewritten with tenant isolation + tests that
   one business can't read another; Amar Furniture moved in (verified counts, old data kept as backup); business
   name from settings instead of the 13 hard-coded "Amar Furniture" texts (titles, sidebar, login, PDFs).
@@ -59,12 +62,14 @@ Made (15 Dec 2026):
 - **Seller: AppCentric.**
 - **Web address:** not attendpro.appcentric.in — that's AppCentric's other attendance app (SR issues). A new
   address is needed; if both products would be called "AttendPro", this one may need its own name too.
-- **Pricing:** per employee. Plans and prices still to be set.
+- **Pricing (agreed):** one plan with everything — **₹39 per active employee per month**, minimum **₹249 / month**
+  (covers up to 6 staff), yearly **₹390 per employee** (2 months free), prices plus GST. **45-day free trial**
+  (so a business gets at least one full month of use). Only active staff count. First customers can pay by UPI by
+  hand (marked paid in the seller dashboard); Razorpay automation in Phase 4.
 - **Customers' needs:** same as Amar Furniture for now — the current app as it is.
 
 Still needed:
 - Product name and web address — before Phase 3.
-- Prices, minimum charge, trial length, yearly discount — before Phase 4.
 
 ## Planned features
 
