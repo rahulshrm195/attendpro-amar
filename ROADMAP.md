@@ -21,6 +21,10 @@
 - **v1.3.0** — SaaS Phase 1: every business in its own space (`orgs/{orgId}/…`, `uidMap.orgId`), new tenant-isolated
   rules (**owner publishes them before opening v1.3.0**), the admin's first sign-in moves Amar Furniture's data into
   `orgs/amar` (old data kept as a read-only backup), business name from the business record instead of hard-coded.
+- **v1.4.0** — SaaS Phase 2: seller dashboard (AppCentric) — claim once in Settings, list businesses (status, trial days
+  left / paid till, staff, price, last active), New business (record + first admin login + welcome message / WhatsApp),
+  +15 days trial, record payment, pause / resume (paused business can't sign in). Business code at login; user IDs
+  per business (`userId@{code}.users…`, Amar keeps its old logins). **Owner publishes the updated rules.**
 
 ## SaaS plan (agreed 15 Dec 2026)
 
@@ -49,7 +53,7 @@ product on these six points:
   one business can't read another; Amar Furniture moved in (verified counts, old data kept as backup); business
   name from settings instead of the 13 hard-coded "Amar Furniture" texts (titles, sidebar, login, PDFs).
   No visible change for Amar; the owner publishes the new rules once.
-- **Phase 2 — Seller dashboard (point 6)** + create a business and its first admin by hand; business code at
+- ✅ **Phase 2 — Seller dashboard (point 6)** — v1.4.0. + create a business and its first admin by hand; business code at
   login (remembered on the device) as the first step towards point 3.
 - **Phase 3 — Sign-up & trial (point 1):** public landing page, sign-up form, trial, setup wizard; per-business
   settings (name / logo, marking cut-off — now 11 PM, weekly off, holidays, daily or **monthly salary**).

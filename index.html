@@ -297,6 +297,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .today-adv-total b{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--red)}
 .today-adv-total small{color:var(--ink2);font-size:12px;margin-left:8px}
 .cols-staff{grid-template-columns:minmax(220px,1.6fr) 120px 110px 120px 120px 130px}
+.cols-seller{grid-template-columns:minmax(220px,1.6fr) 170px 70px 100px 110px minmax(200px,auto)}
+.cols-seller .acts-row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+body:not(.is-seller) .seller-only{display:none!important}
 .cols-req{grid-template-columns:minmax(200px,1.3fr) minmax(0,1.6fr) 120px 110px 190px}
 .cell-l{display:none;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-right:6px}
 .empty-state{text-align:center;padding:42px 20px;color:var(--ink2)}
@@ -831,11 +834,15 @@ button.set-row:hover{background:var(--row-hover)}
 <div id="loginScreen" class="screen active">
   <div class="login-brand">
     <div class="brand-tile lg"><i data-i="logo" data-s="26"></i></div>
-    <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.3.0</span></div></div>
+    <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.0</span></div></div>
   </div>
   <div class="login-card">
     <h2>Welcome back</h2>
-    <p>Sign in with your User ID and password</p>
+    <p>Sign in with your business code, User ID and password</p>
+    <div class="form-row">
+      <label for="loginBiz">Business code</label>
+      <input type="text" id="loginBiz" placeholder="e.g. shree — from your welcome message" autocomplete="organization" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter')document.getElementById('loginId').focus()">
+    </div>
     <div class="form-row">
       <label for="loginId">User ID</label>
       <input type="text" id="loginId" placeholder="e.g. ramesh01" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
@@ -857,7 +864,7 @@ button.set-row:hover{background:var(--row-hover)}
   <aside class="rail" id="rail" aria-label="Main menu">
     <div class="rail-brand">
       <div class="brand-tile"><i data-i="logo" data-s="20"></i></div>
-      <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.3.0</span></div></div>
+      <div><div class="brand-name">AttendPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.0</span></div></div>
     </div>
     <div class="shop-card staff-only">
       <div class="live"><span>Live</span><span id="shopDate"></span></div>
@@ -884,6 +891,7 @@ button.set-row:hover{background:var(--row-hover)}
       <a data-nav="staff" class="staff-only" onclick="navTo('staff')"><i data-i="users"></i>Staff</a>
       <a data-nav="profile" onclick="navTo('profile')"><i data-i="gear"></i>Settings</a>
       <a data-nav="help" onclick="navTo('help')"><i data-i="help"></i>Help &amp; guide</a>
+      <a data-nav="seller" class="seller-only" onclick="navTo('seller')"><i data-i="store"></i>Seller</a>
     </nav>
 
     <div class="rail-bottom">
@@ -1213,6 +1221,11 @@ button.set-row:hover{background:var(--row-hover)}
                 <div class="x" style="text-align:left"><b>🔐 Secure all staff logins</b><small>Create secure logins for staff added before v1.1.0</small></div>
                 <i data-i="chevR" data-s="16"></i>
               </button>
+              <button class="set-row btn-reset" id="claimSellerBtn" style="display:none" onclick="claimSeller()">
+                <div class="mi-ico"><i data-i="store" data-s="16"></i></div>
+                <div class="x" style="text-align:left"><b>Set up the seller dashboard</b><small>Once, for the company that sells the app — create and manage businesses</small></div>
+                <i data-i="chevR" data-s="16"></i>
+              </button>
               <button class="set-row btn-reset" id="changePassBtn" onclick="openChangePassModal()">
                 <div class="mi-ico"><i data-i="key" data-s="16"></i></div>
                 <div class="x" style="text-align:left"><b>Change password</b><small>Update the admin password</small></div>
@@ -1235,6 +1248,20 @@ button.set-row:hover{background:var(--row-hover)}
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- ════ SELLER DASHBOARD (AppCentric: every business using the app) ════ -->
+      <div class="page" id="pageSeller">
+        <div class="ph">
+          <div><h1>Seller dashboard</h1><p>Every business using the app — trials, payments and accounts.</p></div>
+          <div class="acts"><button class="btn-primary" onclick="openNewBizModal()"><i data-i="plus" data-s="16"></i>New business</button></div>
+        </div>
+        <div class="kpis" id="sellerKpis"></div>
+        <div class="card">
+          <div class="lhead cols-seller"><span>Business</span><span>Status</span><span class="r">Staff</span><span class="r">Per month</span><span>Last active</span><span class="r"></span></div>
+          <div id="sellerList"></div>
+        </div>
+        <p class="hint" style="margin-top:10px">Price: ₹39 per active employee per month, minimum ₹249; yearly ₹390 per employee (2 months free). Plus GST. New businesses get a 45-day free trial.</p>
       </div>
 
       <!-- ════ HELP & GUIDE ════ -->
@@ -1397,6 +1424,59 @@ button.set-row:hover{background:var(--row-hover)}
 </div>
 
 <!-- Edit attendance -->
+<div class="modal-overlay" id="newBizModal" data-enter="createBusiness">
+  <div class="modal-sheet wide">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><div class="modal-title">New business</div><button class="x-btn" onclick="closeModal('newBizModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
+    <div class="grid-f2">
+      <div class="form-row"><label for="nbName">Business name</label><input type="text" id="nbName" placeholder="e.g. Shree Ganesh Interiors" oninput="nbSuggestCode()"></div>
+      <div class="form-row"><label for="nbCity">City</label><input type="text" id="nbCity" placeholder="e.g. Bhiwandi"></div>
+      <div class="form-row"><label for="nbCode">Business code <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:600">— staff type it to sign in</span></label><input type="text" id="nbCode" placeholder="e.g. shree" autocapitalize="none" spellcheck="false" oninput="this.dataset.edited='1'"></div>
+      <div class="form-row"><label for="nbTrial">Free trial (days)</label><input type="number" id="nbTrial" value="45" min="1"></div>
+      <div class="form-row"><label for="nbOwner">Owner name</label><input type="text" id="nbOwner" placeholder="Becomes the admin"></div>
+      <div class="form-row"><label for="nbPhone">Owner phone</label><input type="tel" id="nbPhone" placeholder="WhatsApp number"></div>
+      <div class="form-row"><label for="nbUser">Admin user ID</label><input type="text" id="nbUser" value="admin" autocapitalize="none" spellcheck="false"></div>
+      <div class="form-row"><label for="nbPass">Admin password</label><input type="text" id="nbPass" autocapitalize="none" spellcheck="false"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('newBizModal')">Cancel</button>
+      <button class="btn-primary" onclick="createBusiness()">Create business</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="welcomeModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><div class="modal-title">Business ready 🎉</div><button class="x-btn" onclick="closeModal('welcomeModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
+    <p class="hint" style="margin:-4px 0 10px">Send this to the owner — it has everything they need to sign in.</p>
+    <textarea id="welcomeText" readonly style="width:100%;min-height:190px;border-radius:14px;border:1px solid var(--field-border);background:var(--field-bg);color:var(--ink);padding:12px;font-size:13.5px;line-height:1.5;resize:vertical"></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="copyWelcome()">Copy</button>
+      <a class="btn-primary" id="welcomeWa" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Send on WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="payModal" data-enter="savePayment">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><div class="modal-title" id="payTitle">Record payment</div><button class="x-btn" onclick="closeModal('payModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
+    <div class="grid-f2">
+      <div class="form-row"><label for="payMonths">Period</label>
+        <select id="payMonths" onchange="payCalc()"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">1 year (2 months free)</option></select></div>
+      <div class="form-row"><label for="payStaff">Active staff</label><input type="number" id="payStaff" min="0" oninput="payCalc()"></div>
+      <div class="form-row"><label for="payAmount">Amount received (₹, before GST)</label><input type="number" id="payAmount" min="0"></div>
+      <div class="form-row"><label for="payNote">Note</label><input type="text" id="payNote" placeholder="e.g. UPI ref 4521"></div>
+    </div>
+    <p class="hint" id="payHint" style="margin:-4px 0 12px"></p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('payModal')">Cancel</button>
+      <button class="btn-primary" onclick="savePayment()">Save payment</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="plReasonModal" data-enter="savePlReason">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -1510,7 +1590,7 @@ button.set-row:hover{background:var(--row-hover)}
 // VERSION — bump on every release (with CACHE_NAME in sw.js and a What's New entry).
 // The self-update below compares this with the live index.html.
 // ══════════════════════════════════════════
-const APP_VERSION = 'v1.3.0';
+const APP_VERSION = 'v1.4.0';
 document.querySelectorAll('.brand-ver').forEach(e => { e.textContent = APP_VERSION; });
 
 // ══════════════════════════════════════════
@@ -1547,6 +1627,7 @@ const IC = {
   file:    '<path d="M6 3.5h8l4.5 4.5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/>',
   key:     '<circle cx="8" cy="14" r="4"/><path d="m11 11 8.5-8.5M16 6l2.5 2.5M14 8l2 2"/>',
   shield:  '<path d="M12 3.5 19 6v6c0 4.2-2.9 7.5-7 8.5-4.1-1-7-4.3-7-8.5V6Z"/><path d="m9 12 2 2 4-4"/>',
+  store:   '<path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5h1c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5"/><path d="M5.5 12v7.5h13V12"/><path d="M10 19.5v-4h4v4"/>',
   sparkle: '<path d="M12 3.5 13.8 9 19.5 11 13.8 13 12 18.5 10.2 13 4.5 11 10.2 9Z"/><path d="M18.5 3.5v3M17 5h3"/>',
   phone:   '<path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 5.1 5.1l1.4-2.3L19 14.5V18a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
   minus:   '<path d="M5 12h14"/>',
@@ -1694,7 +1775,9 @@ on a computer, a phone or both — and every change shows up on all devices with
 { id:'signing-in', group:'Getting started', title:'Signing in & installing the app', roles:'all', body:`
 <h3>Signing in</h3>
 <ul>
-  <li>Use the <b>User ID</b> and <b>password</b> your admin gave you. The User ID is not case-sensitive (<span class="mono">Ramesh01</span> = <span class="mono">ramesh01</span>).</li>
+  <li>Enter your <b>business code</b> (from the welcome message your business got — the app remembers it on each device), then the <b>User ID</b> and <b>password</b> your admin gave you. The User ID is not case-sensitive (<span class="mono">Ramesh01</span> = <span class="mono">ramesh01</span>).</li>
+  <li>User IDs belong to your business: another business can have its own "ramesh" without any clash.</li>
+  <li>"<b>This business account is paused</b>" means the account needs attention from the company that provides the app — nothing is deleted.</li>
   <li>You stay signed in on that device until you log out (Settings → <b>Log out</b>, or the arrow next to your name in the menu).</li>
   <li><b>Forgot your password?</b> Ask your admin — they can see and change it in Staff → the person → <b>Edit</b>.</li>
   <li>"<b>Your account has been deactivated</b>" means the admin has paused your account. They can reactivate it from Staff.</li>
@@ -2020,7 +2103,7 @@ If the day is already marked, the same button asks "Mark everyone as paid leave?
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getFirestore, doc, getDoc, setDoc, collection,
-  getDocs, addDoc, updateDoc, deleteDoc, deleteField, query, where, onSnapshot, writeBatch
+  getDocs, addDoc, updateDoc, deleteDoc, deleteField, query, where, onSnapshot, writeBatch, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {
   getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged,
@@ -2051,11 +2134,15 @@ const staffAuth = initializeAuth(staffAdminApp, { persistence: inMemoryPersisten
 // User ID maps to a Firebase Auth email account.
 // ══════════════════════════════════════════
 const LOGIN_DOMAIN = 'users.attendpro.amarfurniture.in';
-function loginEmail(userId) {
+// User IDs are per business: the first business keeps its original emails, every other business has its own
+// sub-domain (userId@{code}.users…), so two businesses can both have a "ramesh".
+function loginEmail(userId, code) {
+  const c = code === undefined ? ORG_ID : code;
   const local = String(userId || '').trim().toLowerCase()
-    .replace(/[^a-z0-9._-]/g, c => '-' + c.charCodeAt(0).toString(16));
-  return `${local}@${LOGIN_DOMAIN}`;
+    .replace(/[^a-z0-9._-]/g, ch => '-' + ch.charCodeAt(0).toString(16));
+  return !c || c === LEGACY_ORG.id ? `${local}@${LOGIN_DOMAIN}` : `${local}@${c}.${LOGIN_DOMAIN}`;
 }
+function normCode(v) { return String(v || '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''); }
 // Firebase requires >= 6 chars; a fixed prefix keeps existing short passwords working.
 function authPassword(p) { return 'attendpro:' + String(p || ''); }
 
@@ -2117,6 +2204,190 @@ function showLoader(on, msg) {
   }
   el.querySelector('.loader-msg').textContent = on && msg ? msg : '';
   el.style.display = on ? 'flex' : 'none';
+}
+
+// ══════════════════════════════════════════
+// SELLER (SaaS, Phase 2) — the company that sells the app (AppCentric) manages every business here.
+// platform/config.sellers = the Auth uids with seller access; the first business's admin claims it once.
+// Sellers can read business records and set up a new business's first admin — never a business's
+// attendance or money.
+// ══════════════════════════════════════════
+const PLAN = { perEmployee: 39, minMonthly: 249, perEmployeeYear: 390, trialDays: 45 };
+let IS_SELLER = false, canClaimSeller = false, sellerOrgs = [];
+async function checkSeller(uid, profile) {
+  IS_SELLER = false; canClaimSeller = false;
+  try {
+    const snap = await getDoc(doc(db, 'platform', 'config'));
+    IS_SELLER = snap.exists() && (snap.data().sellers || []).includes(uid);
+    canClaimSeller = !snap.exists() && profile.role === 'admin' && ORG_ID === LEGACY_ORG.id;
+  } catch (e) { /* not a seller */ }
+  document.body.classList.toggle('is-seller', IS_SELLER);
+}
+async function claimSeller() {
+  if (!confirm('Set up the seller dashboard with this login?\nOnly the company that sells the app should do this — it can then create and manage businesses.')) return;
+  try {
+    await setDoc(doc(db, 'platform', 'config'), { sellers: [auth.currentUser.uid], company: 'AppCentric', createdAt: new Date().toISOString() });
+    IS_SELLER = true; canClaimSeller = false;
+    document.body.classList.add('is-seller');
+    navTo('seller');
+  } catch (e) { console.error(e); showToast('⚠️ Could not set it up — publish the latest security rules first'); }
+}
+// Each business's app keeps its record's staff count and last-active day up to date (once a day / on change)
+async function updateOrgStats() {
+  if (!ORG_ID || !currentUser || !isStaffRole(currentUser)) return;
+  const activeStaff = dailyMarkUsers().length, lastActiveAt = todayStr();
+  const st = orgInfo?.stats || {};
+  if (st.activeStaff === activeStaff && st.lastActiveAt === lastActiveAt) return;
+  try { await updateDoc(doc(db, 'orgs', ORG_ID), { stats: { activeStaff, lastActiveAt } }); orgInfo = { ...orgInfo, stats: { activeStaff, lastActiveAt } }; }
+  catch (e) { console.warn('stats not saved', e.code); }
+}
+function monthlyPrice(staff) { return Math.max(PLAN.minMonthly, (Number(staff) || 0) * PLAN.perEmployee); }
+function addDaysStr(dateStr, n) { const d = new Date(dateStr + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function addMonthsStr(dateStr, n) { const d = new Date(dateStr + 'T12:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); }
+function orgStatus(o) {
+  const today = todayStr();
+  if (o.id === LEGACY_ORG.id) return { key: 'own', label: 'Your business', cls: 'chip-clay' };
+  if (o.status === 'paused') return { key: 'paused', label: 'Paused', cls: 'chip-abs' };
+  if (o.paidUntil && o.paidUntil >= today) return { key: 'paid', label: `Paid till ${fmtDate(o.paidUntil)}`, cls: 'chip-full' };
+  if (o.trialEndsAt && o.trialEndsAt >= today) {
+    const left = Math.round((new Date(o.trialEndsAt) - new Date(today)) / 864e5);
+    return { key: 'trial', label: `Trial · ${left} day${left === 1 ? '' : 's'} left`, cls: 'chip-half' };
+  }
+  return { key: 'due', label: o.paidUntil ? 'Payment due' : 'Trial ended', cls: 'chip-abs' };
+}
+async function renderSeller() {
+  if (!IS_SELLER) return;
+  const list = document.getElementById('sellerList');
+  try { sellerOrgs = (await getDocs(collection(db, 'orgs'))).docs.map(d => ({ id: d.id, ...d.data() })); }
+  catch (e) { list.innerHTML = '<div class="empty-state"><p>Could not load the businesses</p><small>Check internet, or publish the latest security rules</small></div>'; return; }
+  sellerOrgs.sort((a, b) => (a.id === LEGACY_ORG.id) - (b.id === LEGACY_ORG.id) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const st = sellerOrgs.map(orgStatus);
+  const count = k => st.filter(x => x.key === k).length;
+  const revenue = sellerOrgs.reduce((t, o, i) => t + (st[i].key === 'paid' ? monthlyPrice(o.stats?.activeStaff) : 0), 0);
+  document.getElementById('sellerKpis').innerHTML = [
+    ['Businesses', sellerOrgs.length - (sellerOrgs.some(o => o.id === LEGACY_ORG.id) ? 1 : 0), 'customers', '--clay-fill'],
+    ['On trial', count('trial'), 'free trial running', '--amber'],
+    ['Paying', count('paid'), 'paid up', '--green'],
+    ['Need attention', count('due') + count('paused'), 'trial ended / due / paused', '--red'],
+    ['Monthly revenue', fmtMoney(revenue), 'paying businesses, before GST', '--blue']
+  ].map(([l, v, sub, c]) => `<div class="kpi" style="--kc:var(${c})"><div class="kpi-head"><span class="kpi-lbl">${l}</span></div><div class="kpi-num">${v}</div><div class="kpi-sub">${sub}</div></div>`).join('');
+  list.innerHTML = sellerOrgs.length ? sellerOrgs.map((o, i) => {
+    const s = st[i], own = o.id === LEGACY_ORG.id, staff = o.stats?.activeStaff;
+    return `<div class="lrow cols-seller" id="org_${esc(o.id)}">
+      <div class="who"><span class="av" style="background:var(--clay-fill)">${esc((o.name || '?')[0].toUpperCase())}</span>
+        <div class="x"><b>${esc(o.name || o.id)}</b><small><span class="mono">${esc(o.id)}</span>${o.city ? ' · ' + esc(o.city) : ''}${o.owner?.name ? ' · ' + esc(o.owner.name) : ''}</small></div></div>
+      <div><span class="chip ${s.cls}">${esc(s.label)}</span></div>
+      <div class="r mono fw700">${staff ?? '—'}</div>
+      <div class="r mono">${own ? '—' : fmtMoney(monthlyPrice(staff))}</div>
+      <div class="mono text-sm muted c-hide">${o.stats?.lastActiveAt ? fmtDate(o.stats.lastActiveAt) : '—'}</div>
+      <div class="acts-row c2">${own ? '' : `
+        <button class="pill sm" onclick="extendTrial(${jsArg(o.id)})">+15 days trial</button>
+        <button class="pill sm" onclick="openPayModal(${jsArg(o.id)})">Payment</button>
+        <button class="pill sm" style="color:var(--red)" onclick="togglePause(${jsArg(o.id)})">${o.status === 'paused' ? 'Resume' : 'Pause'}</button>`}</div>
+    </div>`;
+  }).join('') : '<div class="empty-state"><div class="emoji">🏪</div><p>No businesses yet</p><small>Create the first one with “New business”</small></div>';
+}
+// New business: its record, its admin's login (in its own login space) and staff record
+function nbSuggestCode() {
+  const c = document.getElementById('nbCode');
+  if (c.dataset.edited) return;
+  const words = document.getElementById('nbName').value.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
+  c.value = (words[0] || '').slice(0, 12);
+}
+function openNewBizModal() {
+  ['nbName', 'nbCity', 'nbCode', 'nbOwner', 'nbPhone'].forEach(id => { document.getElementById(id).value = ''; });
+  delete document.getElementById('nbCode').dataset.edited;
+  document.getElementById('nbUser').value = 'admin';
+  document.getElementById('nbPass').value = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('nbTrial').value = PLAN.trialDays;
+  openModal('newBizModal', 'nbName');
+}
+async function createBusiness() {
+  const v = id => document.getElementById(id).value.trim();
+  const name = v('nbName'), city = v('nbCity'), code = normCode(v('nbCode')), owner = v('nbOwner'), phone = v('nbPhone');
+  const userId = v('nbUser'), pass = v('nbPass'), days = Math.max(1, Number(v('nbTrial')) || PLAN.trialDays);
+  if (!name || !owner) { showToast('Enter the business name and the owner'); return; }
+  if (!/^[a-z0-9]{3,20}$/.test(code)) { showToast('Business code: 3–20 letters or digits'); document.getElementById('nbCode').focus(); return; }
+  if (!userId || pass.length < 4) { showToast('Enter the admin user ID and a password (4+ characters)'); return; }
+  showLoader(true);
+  try {
+    if ((await getDoc(doc(db, 'orgs', code))).exists()) { showLoader(false); showToast('That business code is taken — choose another'); document.getElementById('nbCode').focus(); return; }
+    const today = todayStr(), trialEndsAt = addDaysStr(today, days);
+    await setDoc(doc(db, 'orgs', code), { name, city, code, createdAt: new Date().toISOString(), createdBy: auth.currentUser.uid,
+      status: 'trial', trialEndsAt, owner: { name: owner, phone }, plan: { ...PLAN }, stats: { activeStaff: 0 } });
+    let uid;
+    try { uid = (await createUserWithEmailAndPassword(staffAuth, loginEmail(userId, code), authPassword(pass))).user.uid; }
+    finally { await signOut(staffAuth).catch(() => {}); }
+    await setDoc(doc(db, 'uidMap', uid), { userDocId: 'admin', role: 'admin', active: true, orgId: code });
+    await setDoc(doc(db, 'orgs', code, 'users', 'admin'), { name: owner, role: 'admin', userId, wage: 0, joinDate: today, phone, authUid: uid, color: COLORS[0] });
+    await setDoc(doc(db, 'orgs', code, 'credentials', 'admin'), { password: pass, role: 'admin', uid, userId });
+    showLoader(false);
+    closeModal('newBizModal');
+    const msg = `Welcome to AttendPro, ${owner}! 🎉\n\nYour account for ${name} is ready.\n\nOpen: ${location.origin}\nBusiness code: ${code}\nUser ID: ${userId}\nPassword: ${pass}\n\nYour free trial runs till ${fmtDate(trialEndsAt)}. Add your staff from Staff → + Add staff; they sign in with the same business code.\n\n— AppCentric`;
+    document.getElementById('welcomeText').value = msg;
+    document.getElementById('welcomeWa').href = `https://wa.me/${phone.replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}?text=${encodeURIComponent(msg)}`;
+    openModal('welcomeModal');
+    renderSeller();
+  } catch (e) {
+    console.error('Create business failed', e);
+    showLoader(false);
+    showToast(e.code === 'auth/email-already-in-use' ? 'That admin login already exists for this code' : '⚠️ Could not create the business: ' + (e.code || e.message));
+  }
+}
+function copyWelcome() {
+  const t = document.getElementById('welcomeText');
+  t.select();
+  (navigator.clipboard?.writeText(t.value) || Promise.reject()).then(() => showToast('✅ Copied'), () => { document.execCommand('copy'); showToast('✅ Copied'); });
+}
+async function extendTrial(orgId) {
+  const o = sellerOrgs.find(x => x.id === orgId); if (!o) return;
+  const from = o.trialEndsAt && o.trialEndsAt > todayStr() ? o.trialEndsAt : todayStr();
+  const trialEndsAt = addDaysStr(from, 15);
+  if (!confirm(`Extend ${o.name}'s free trial to ${fmtDate(trialEndsAt)}?`)) return;
+  try { await updateDoc(doc(db, 'orgs', orgId), { trialEndsAt, ...(o.status === 'paused' ? {} : { status: 'trial' }) }); showToast(`✅ Trial till ${fmtDate(trialEndsAt)}`); renderSeller(); }
+  catch (e) { showToast('⚠️ Could not update — check internet'); }
+}
+async function togglePause(orgId) {
+  const o = sellerOrgs.find(x => x.id === orgId); if (!o) return;
+  const pause = o.status !== 'paused';
+  if (!confirm(pause ? `Pause ${o.name}?\nIts staff won't be able to sign in until you resume it. Nothing is deleted.` : `Resume ${o.name}?`)) return;
+  const status = pause ? 'paused' : (o.paidUntil && o.paidUntil >= todayStr() ? 'active' : 'trial');
+  try { await updateDoc(doc(db, 'orgs', orgId), { status }); showToast(pause ? '⏸ Paused' : '▶️ Resumed'); renderSeller(); }
+  catch (e) { showToast('⚠️ Could not update — check internet'); }
+}
+let payOrgId = null;
+function openPayModal(orgId) {
+  const o = sellerOrgs.find(x => x.id === orgId); if (!o) return;
+  payOrgId = orgId;
+  document.getElementById('payTitle').textContent = `Payment — ${o.name}`;
+  document.getElementById('payMonths').value = '1';
+  document.getElementById('payStaff').value = o.stats?.activeStaff ?? 0;
+  document.getElementById('payNote').value = '';
+  payCalc();
+  openModal('payModal', 'payAmount');
+}
+function payCalc() {
+  const o = sellerOrgs.find(x => x.id === payOrgId); if (!o) return;
+  const months = Number(document.getElementById('payMonths').value), staff = Number(document.getElementById('payStaff').value) || 0;
+  const amount = months === 12 ? Math.max(PLAN.minMonthly * 10, staff * PLAN.perEmployeeYear) : monthlyPrice(staff) * months;
+  document.getElementById('payAmount').value = amount;
+  const from = o.paidUntil && o.paidUntil >= todayStr() ? o.paidUntil : todayStr();
+  document.getElementById('payHint').textContent = `${fmtMoney(amount)} + GST · paid till ${fmtDate(addMonthsStr(from, months))}`;
+}
+async function savePayment() {
+  const o = sellerOrgs.find(x => x.id === payOrgId); if (!o) return;
+  const months = Number(document.getElementById('payMonths').value), amount = Number(document.getElementById('payAmount').value) || 0;
+  const staff = Number(document.getElementById('payStaff').value) || 0, note = document.getElementById('payNote').value.trim();
+  if (amount <= 0) { showToast('Enter the amount received'); return; }
+  const from = o.paidUntil && o.paidUntil >= todayStr() ? o.paidUntil : todayStr();
+  const paidUntil = addMonthsStr(from, months);
+  try {
+    await updateDoc(doc(db, 'orgs', payOrgId), { paidUntil, status: o.status === 'paused' ? 'paused' : 'active',
+      payments: arrayUnion({ date: todayStr(), months, amount, staff, note, paidUntil }) });
+    closeModal('payModal');
+    showToast(`✅ ${fmtMoney(amount)} recorded · paid till ${fmtDate(paidUntil)}`);
+    renderSeller();
+  } catch (e) { showToast('⚠️ Could not save — check internet'); }
 }
 
 // ══════════════════════════════════════════
@@ -2542,6 +2813,7 @@ async function legacyLogin(id, pass) {
 }
 
 async function doLogin() {
+  const code = normCode(document.getElementById('loginBiz').value) || LEGACY_ORG.id;   // empty = the first business
   const id   = document.getElementById('loginId').value.trim();
   const pass = document.getElementById('loginPass').value.trim();
   if (!id || !pass) { showLoginError('Please enter your user ID and password'); return; }
@@ -2551,12 +2823,13 @@ async function doLogin() {
   try {
     let cred;
     try {
-      cred = await signInWithEmailAndPassword(auth, loginEmail(id), authPassword(pass));
+      cred = await signInWithEmailAndPassword(auth, loginEmail(id, code), authPassword(pass));
     } catch (e) {
       if (!['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password', 'auth/invalid-email'].includes(e.code)) throw e;
-      cred = await legacyLogin(id, pass);
-      if (!cred) { showLoginError('Invalid user ID or password'); return; }
+      cred = code === LEGACY_ORG.id ? await legacyLogin(id, pass) : null;
+      if (!cred) { showLoginError(code === LEGACY_ORG.id ? 'Invalid user ID or password' : 'Invalid business code, user ID or password'); return; }
     }
+    try { localStorage.setItem('ap-biz-code', code); } catch (e) {}
     await enterApp(cred.user);
   } catch (e) {
     console.error('Login error:', e);
@@ -2595,9 +2868,16 @@ async function enterApp(fbUser) {
       ORG_ID = profile.orgId = LEGACY_ORG.id;
       await openBusiness();
     }
+    if (orgInfo?.status === 'paused') {
+      await signOut(auth);
+      ORG_ID = null; orgInfo = null;
+      showLoginError('This business account is paused. Please contact the company that provides the app.');
+      return;
+    }
     showLoader(true);
     try { localStorage.setItem('ap-biz', JSON.stringify({ name: bizName(), city: orgInfo?.city || (ORG_ID ? '' : LEGACY_ORG.city) })); } catch (e) {}
     await loadAllData(profile);
+    await checkSeller(fbUser.uid, profile);
     const u = getData('users', []).find(x => x.id === profile.userDocId);
     if (!u) {
       await signOut(auth);
@@ -2622,7 +2902,8 @@ async function doLogout() {
   stopLiveData();
   currentUser = null;
   pendingRefresh = false; hisabDetailOpen = null; hisabWageOverrides = {};
-  ORG_ID = null; orgInfo = null;
+  ORG_ID = null; orgInfo = null; IS_SELLER = false; canClaimSeller = false; sellerOrgs = [];
+  document.body.classList.remove('is-seller');
   Object.keys(_cache).forEach(k => delete _cache[k]);
   await signOut(auth).catch(() => {});
   document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
@@ -2671,6 +2952,8 @@ function showBizName() {
   document.querySelectorAll('.biz-name').forEach(el => { el.textContent = name; });
   const foot = document.getElementById('loginFoot');
   if (foot) foot.textContent = [last.name, last.city].filter(Boolean).join(' · ');
+  const box = document.getElementById('loginBiz');
+  if (box && !box.value) { try { box.value = localStorage.getItem('ap-biz-code') || ''; } catch (e) {} }
 }
 showBizName();
 
@@ -2717,6 +3000,7 @@ function startApp() {
   checkNightSummary();
   syncOpeningBalanceDates();
   syncPaidLeaveValues();
+  updateOrgStats();
   if (moveNotReady && currentUser.role === 'admin')
     setTimeout(() => showToast('ℹ️ Business space not set up yet — publish the new security rules in Firebase, then sign in again'), 1500);
 }
@@ -2736,7 +3020,8 @@ function switchPage(page) {
   if (currentUser.role === 'employee' && page === 'attendance') page = 'calendar';
   currentPage = page;
 
-  const pageMap = { home:'pageHome', attendance:'pageAttendance', requests:'pageRequests', staff:'pageStaff', profile:'pageProfile', calendar:'pageCalendar', help:'pageHelp' };
+  if (page === 'seller' && !IS_SELLER) page = 'home';
+  const pageMap = { home:'pageHome', attendance:'pageAttendance', requests:'pageRequests', staff:'pageStaff', profile:'pageProfile', calendar:'pageCalendar', help:'pageHelp', seller:'pageSeller' };
   if (pageMap[page]) document.getElementById(pageMap[page]).classList.add('active');
   window.scrollTo(0, 0);
 
@@ -2752,6 +3037,7 @@ function switchPage(page) {
   if (page === 'profile')    renderProfile();
   if (page === 'calendar')   renderEmpCalendar();
   if (page === 'help')       renderHelp();
+  if (page === 'seller')     renderSeller();
   syncNav();
 }
 
@@ -2762,7 +3048,7 @@ function goToProfile() { navTo('profile'); }
 // One key per menu item; attendance sub-pages are tabs of #pageAttendance.
 // ══════════════════════════════════════════
 const NAV_TITLES = { home:'Today', daily:'Daily Mark', register:'Register', calendar:'Calendar', report:'Hisab',
-                     requests:'Requests', staff:'Staff', profile:'Settings', attendance:'Attendance', help:'Help & guide' };
+                     requests:'Requests', staff:'Staff', profile:'Settings', attendance:'Attendance', help:'Help & guide', seller:'Seller dashboard' };
 function navTo(key) {
   if (!currentUser) return;
   toggleDrawer(false);
@@ -4656,6 +4942,7 @@ async function saveStaff() {
   showLoader(false);
   closeModal('addStaffModal');
   renderStaff();
+  updateOrgStats();
   syncOpeningBalanceDates();
 }
 
@@ -5086,6 +5373,7 @@ async function saveEditedAttendance() {
 // ══════════════════════════════════════════
 function renderProfile() {
   document.getElementById('changePassBtn').style.display = currentUser.role==='admin' ? '' : 'none';
+  document.getElementById('claimSellerBtn').style.display = canClaimSeller && !IS_SELLER ? '' : 'none';
   const needsMigration = currentUser.role === 'admin' && pendingLogins().length > 0;
   document.getElementById('migrateBtn').style.display = needsMigration ? '' : 'none';
   const big = document.getElementById('profileAvatarBig');
@@ -6142,6 +6430,7 @@ window.attBtnKeydown = attBtnKeydown;
 window.remarkKeydown = remarkKeydown;
 window.dmQuickKey = dmQuickKey;
 window.updateDailyTotal = updateDailyTotal;
+Object.assign(window, { claimSeller, renderSeller, openNewBizModal, nbSuggestCode, createBusiness, copyWelcome, extendTrial, togglePause, openPayModal, payCalc, savePayment });
 Object.assign(window, { togglePaidLeave, bulkPaidLeave, editAttPlShow, savePlReason });
 Object.assign(window, { openOpeningBalance, editOpeningBalance, saveOpeningBalance });
 Object.assign(window, { advComboOpen, advComboInput, advComboKey, advComboBlur, advComboPick });
@@ -6174,6 +6463,14 @@ onAuthStateChanged(auth, async fbUser => {
     <div class="modal-head"><div class="modal-title">What's new</div><button class="x-btn" onclick="closeModal('whatsNewModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
     <div class="wn">
     <div class="wn-entry new">
+      <div class="wn-top"><span class="wn-ver">v1.4.0</span><span class="wn-date">December 2026 — business code</span></div>
+      <ul>
+        <li>🔑 <b>Business code on the sign-in screen</b> — each business has its own, and the app remembers it on each device. If you were already using the app, you can leave it empty</li>
+        <li>👥 User IDs now belong to each business, so two businesses can use the same names</li>
+        <li>🏪 For the company that provides the app: a seller dashboard to set up new businesses, trials and payments</li>
+      </ul>
+    </div>
+    <div class="wn-entry">
       <div class="wn-top"><span class="wn-ver">v1.3.0</span><span class="wn-date">December 2026 — ready for more businesses</span></div>
       <ul>
         <li>🏢 <b>Your business now has its own private space</b> — the first step to offering the app to other businesses. Each business's data is kept completely separate</li>
