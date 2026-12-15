@@ -19,6 +19,47 @@
 - **v1.2.8** — paid leave becomes a tick (`<date>_pl`) on any paid value instead of a sixth button; L toggles, ⇧L / Mark everyone for the team; edit-dialog tick; v1.2.7 'PL' values converted. Value keys with no row focused mark the first person not marked yet.
 - **v1.2.9** — paid leave needs a reason (dialog, saved as the day's remark; recent reasons one click; ⇧L asks once; Save all / edit dialog won't leave it empty; Ledger shows it).
 
+## SaaS plan (agreed 15 Dec 2026)
+
+Other businesses want AttendPro. It becomes a SaaS: **one app and one Firebase project for every business**,
+each business in its own private space. Amar Furniture is business #1 (its data moves in once; the old copy is
+kept as a backup until checked; attendpro.amarfurniture.in keeps working). The owner agreed to build the whole
+product on these six points:
+
+1. **Sign-up & trial** — owner signs up (mobile OTP, business name, city); free trial (7–30 days, everything on);
+   short setup: add staff (name, phone, daily or monthly salary), working hours, weekly off, holidays.
+2. **One app, every business separate** — same app and address for all; each business sees only its own data
+   (enforced by the security rules); updates reach everyone at once; each business shows its own name / logo.
+3. **Logins** — staff log in with mobile number + OTP (or a PIN) rather than User ID / password; roles stay
+   owner/admin · manager · employee; a simple phone view for employees (mark attendance, salary & advances, leave).
+4. **Pricing** — monthly / yearly per staff member or staff bands (e.g. up to 10 / 50); maybe a small free plan;
+   paid extras (reports, PDFs, branches…); UPI / card via Razorpay with auto-renew; when a plan ends the account
+   turns read-only / locked — data is never deleted.
+5. **Support & trust** — help guide (have it), WhatsApp support, setup help; data export (Excel / PDF);
+   daily backups; privacy policy and terms on the website.
+6. **Seller dashboard** — every business with plan, trial end, staff count, last activity, payment status;
+   extend a trial, pause an account, help a stuck customer.
+
+### Phases
+- **Phase 1 — Business spaces (point 2).** Data under `orgs/{orgId}/…` (users, attendance, advances, requests,
+  notifications, credentials); `uidMap/{authUid}` gets `orgId`; rules rewritten with tenant isolation + tests that
+  one business can't read another; Amar Furniture moved in (verified counts, old data kept as backup); business
+  name from settings instead of the 13 hard-coded "Amar Furniture" texts (titles, sidebar, login, PDFs).
+  No visible change for Amar; the owner publishes the new rules once.
+- **Phase 2 — Seller dashboard (point 6)** + create a business and its first admin by hand; business code at
+  login (remembered on the device) as the first step towards point 3.
+- **Phase 3 — Sign-up & trial (point 1):** public landing page, sign-up form, trial, setup wizard; per-business
+  settings (name / logo, marking cut-off — now 11 PM, weekly off, holidays, daily or **monthly salary**).
+- **Phase 4 — Pricing & payment (point 4):** plans, Razorpay (UPI / card), auto-renew, read-only after expiry, invoices.
+- **Phase 5 — Mobile OTP / PIN login (point 3)** and the employee phone view. (SMS OTP has a small cost per message.)
+- **Phase 6 — Trust (point 5):** data export, daily backups, privacy policy + terms, WhatsApp support link.
+
+### Decisions still needed from the owner
+- Product name (keep "AttendPro"?) and web address (attendpro.appcentrik.in or a new domain) — before Phase 3.
+- Who sells it (Amar Furniture, AppCentrik or another company) — for terms, invoices and payments (Phase 4–6).
+- Prices and plan limits — before Phase 4.
+- Any customer who works differently (monthly salary, branches, no 11 PM cut-off) — shapes Phase 3 settings.
+
 ## Planned features
 
 ### ✅ Monthly attendance register (grid view) — built (Attendance → Register tab)
