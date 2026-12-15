@@ -54,11 +54,17 @@ product on these six points:
 - **Phase 5 — Mobile OTP / PIN login (point 3)** and the employee phone view. (SMS OTP has a small cost per message.)
 - **Phase 6 — Trust (point 5):** data export, daily backups, privacy policy + terms, WhatsApp support link.
 
-### Decisions still needed from the owner
-- Product name (keep "AttendPro"?) and web address (attendpro.appcentrik.in or a new domain) — before Phase 3.
-- Who sells it (Amar Furniture, AppCentrik or another company) — for terms, invoices and payments (Phase 4–6).
-- Prices and plan limits — before Phase 4.
-- Any customer who works differently (monthly salary, branches, no 11 PM cut-off) — shapes Phase 3 settings.
+### Decisions
+Made (15 Dec 2026):
+- **Seller: AppCentric.**
+- **Web address:** not attendpro.appcentric.in — that's AppCentric's other attendance app (SR issues). A new
+  address is needed; if both products would be called "AttendPro", this one may need its own name too.
+- **Pricing:** per employee. Plans and prices still to be set.
+- **Customers' needs:** same as Amar Furniture for now — the current app as it is.
+
+Still needed:
+- Product name and web address — before Phase 3.
+- Prices, minimum charge, trial length, yearly discount — before Phase 4.
 
 ## Planned features
 
