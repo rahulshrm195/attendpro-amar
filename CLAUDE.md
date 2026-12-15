@@ -99,6 +99,13 @@ product-neutral.
   `orgId` are the pre-SaaS data; the admin's sign-in runs `moveIntoBusiness()` once into `orgs/amar` (old data =
   read-only backup). Rules: `inOrg(orgId)` everywhere under `orgs/`; top-level = legacy only. Tests: rt/test.mjs runs
   every role check both ways + isolation/move checks; rt/move.cjs replays the real move.
+- **Seller + login codes (v1.4.0):** `platform/config.sellers` = Auth uids of the company that sells the app (claimed once
+  by Amar's admin via Settings → `claimSeller`); `IS_SELLER` shows the Seller page (`renderSeller`, `createBusiness`,
+  `extendTrial`, `openPayModal`/`savePayment`, `togglePause`; prices in `PLAN`). Sellers read/manage org records and
+  create a business's first admin, never its data; businesses can't change `sellerFields()` (status, trial, payments…).
+  Business code at login (`#loginBiz`, remembered): `loginEmail(userId, code)` — Amar keeps `userId@users…`, other
+  businesses `userId@{code}.users…`. A paused business can't sign in (app-level; rules lock comes with billing).
+  Each business's app keeps `orgs/{id}.stats` (activeStaff, lastActiveAt) fresh (`updateOrgStats`).
 - Money: one calculation for every screen and PDF — `entryEffect`, `monthWork`, `computeHisab`,
   `buildLedger`. A regular "Deduct" is record-only; "Opening Balance (Pending Salary)" counts.
 - Opening balance (v1.2.6): an advances doc whose note contains "Opening Balance" (`isOpeningBal`, `OB_NOTE`):
