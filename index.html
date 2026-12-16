@@ -471,7 +471,29 @@ table.reg{border-collapse:separate;border-spacing:0;font-size:11px;min-width:100
 .reg thead th{position:sticky;top:0;z-index:1;padding:9px 1px 7px;background:var(--glass-bg-header);border-bottom:1px solid rgba(26,24,18,.08)}
 .reg .rd-dow{display:block;font-size:9.5px;font-weight:800;color:var(--ink3)}
 .reg .rd-num{display:block;font-size:12px;font-weight:800;color:var(--ink);font-family:var(--mono)}
-.reg th.rd-sun .rd-dow,.reg th.rd-sun .rd-num{color:var(--clay)}
+.reg th.rd-off .rd-dow,.reg th.rd-off .rd-num{color:var(--clay)}
+.cal-day-name.off{color:var(--clay)}
+/* Plan banner (Today, admin of a business on trial / payment due) + Settings → Business + setup wizard */
+.plan-banner{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 20px}
+.plan-banner .plan-ico{flex:0 0 auto;display:flex}
+.plan-banner .x{flex:1;min-width:0}
+.plan-banner .x b{display:block;font-size:14.5px;font-weight:800}
+.plan-banner .x small{display:block;color:var(--ink2);font-size:12.5px;margin-top:3px;line-height:1.45}
+.plan-acts{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.plan-acts a{text-decoration:none;white-space:nowrap}
+@media (max-width:640px){.plan-banner{flex-wrap:wrap}.plan-acts{width:100%;justify-content:space-between}}
+.biz-plan:empty{display:none}
+.biz-plan a{text-decoration:none;display:inline-flex}
+.su-dots{display:flex;gap:6px;flex:1}
+.su-dots span{height:5px;flex:0 0 26px;border-radius:99px;background:var(--a-none-bg)}
+.su-dots span.on{background:var(--clay-fill)}
+.su-step .su-title{font-family:var(--serif);font-weight:700;font-size:21px;margin:2px 0 6px}
+.su-step > p{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-bottom:14px}
+.su-how{list-style:none;display:flex;flex-direction:column;gap:12px;margin:8px 0 6px}
+.su-how li{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.su-how li b{color:var(--ink)}
+.su-how .mi-ico{flex:0 0 auto}
+.dm-off{margin-top:6px}
 .reg th.rd-today .rd-num{color:var(--btn-dark-ink);background:var(--btn-dark);border-radius:7px;padding:0 4px}
 .reg tbody tr + tr td{border-top:1px solid rgba(26,24,18,.05)}
 .reg tbody tr:hover td{background:rgba(255,255,255,.35)}
@@ -834,7 +856,7 @@ button.set-row:hover{background:var(--row-hover)}
 <div id="loginScreen" class="screen active">
   <div class="login-brand">
     <div class="brand-tile lg"><i data-i="logo" data-s="26"></i></div>
-    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.1</span></div></div>
+    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.0</span></div></div>
   </div>
   <div class="login-card">
     <h2>Welcome back</h2>
@@ -864,7 +886,7 @@ button.set-row:hover{background:var(--row-hover)}
   <aside class="rail" id="rail" aria-label="Main menu">
     <div class="rail-brand">
       <div class="brand-tile"><i data-i="logo" data-s="20"></i></div>
-      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.4.1</span></div></div>
+      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.0</span></div></div>
     </div>
     <div class="shop-card staff-only">
       <div class="live"><span>Live</span><span id="shopDate"></span></div>
@@ -944,6 +966,7 @@ button.set-row:hover{background:var(--row-hover)}
 
         <!-- Admin / manager -->
         <div id="adminHome" class="stack">
+          <div id="planBanner" class="card strip plan-banner" style="display:none" role="status"></div>
           <div class="kpis">
             <div class="kpi link" style="--kc:var(--clay-fill)" onclick="navTo('staff')"><div class="kpi-head"><i data-i="users" data-s="15"></i><span class="kpi-lbl">Total staff</span></div><div class="kpi-num" id="statTotal">0</div><div class="kpi-sub">active today</div></div>
             <div class="kpi link" style="--kc:var(--green)" onclick="navTo('daily')"><div class="kpi-head"><i data-i="check" data-s="15"></i><span class="kpi-lbl">Present today</span></div><div class="kpi-num" id="statPresent">0</div><div class="kpi-sub" id="statPresentSub">—</div></div>
@@ -974,7 +997,7 @@ button.set-row:hover{background:var(--row-hover)}
         <!-- Employee -->
         <div id="employeeHome" class="stack" style="display:none">
           <div id="markAttCard" class="card att-mark-card">
-            <div><h3>Mark today's attendance</h3><p id="attCardSubtitle">Select your attendance for today — you can mark it once, before 11 PM.</p></div>
+            <div><h3>Mark today's attendance</h3><p id="attCardSubtitle">Select your attendance for today — you can mark it once, before <span class="cutoff-lbl">11 PM</span>.</p></div>
             <div class="att-options" id="attOptions">
               <div class="att-btn" onclick="selectAtt(0, this)"><span class="att-val">0</span><span class="att-name">Absent</span></div>
               <div class="att-btn" onclick="selectAtt(0.5, this)"><span class="att-val">½</span><span class="att-name">Half day</span></div>
@@ -987,7 +1010,7 @@ button.set-row:hover{background:var(--row-hover)}
             <div class="att-marked"><div class="marked-val" id="markedValue">1</div><div><h3>Today's attendance</h3><p id="markedLabel">Full day</p></div></div>
           </div>
           <div id="cutoffCard" class="card att-mark-card strip cutoff" style="display:none">
-            <div><h3>Attendance window closed</h3><p>Attendance can only be marked before 11:00 PM. Please contact admin to update it.</p></div>
+            <div><h3>Attendance window closed</h3><p>Attendance can only be marked before <span class="cutoff-lbl">11 PM</span>. Please contact admin to update it.</p></div>
           </div>
           <div class="kpis">
             <div class="kpi" style="--kc:var(--green)"><div class="kpi-head"><i data-i="calendar" data-s="15"></i><span class="kpi-lbl">Days this month</span></div><div class="kpi-num" id="empStatDays">0</div></div>
@@ -1014,7 +1037,7 @@ button.set-row:hover{background:var(--row-hover)}
         <!-- Daily Mark -->
         <div id="attTabDaily" class="tabpane">
           <div class="ph">
-            <div><h1>Daily Mark</h1><p>Tap a value for each person — it saves straight away. Add advances or remarks, then Save all.</p></div>
+            <div><h1>Daily Mark</h1><p>Tap a value for each person — it saves straight away. Add advances or remarks, then Save all.</p><div class="dm-off" id="dmOffNote" style="display:none"><span class="chip chip-clay dot"></span></div></div>
             <div class="acts dm-bar">
               <div class="dm-find only-desk"><i data-i="search" data-s="15"></i><input type="text" id="dmFind" placeholder="Find person" autocomplete="off" oninput="dmFindInput()" onkeydown="dmFindKey(event)"><kbd>/</kbd></div>
               <button class="month-nav-btn" onclick="dailyPrevDay()" title="Previous day  [" aria-label="Previous day"><i data-i="chevL" data-s="16"></i></button>
@@ -1196,6 +1219,20 @@ button.set-row:hover{background:var(--row-hover)}
               <div class="av xl" id="profileAvatarBig">R</div>
               <div><div class="profile-name" id="profileName">Rahul</div><div class="profile-role" id="profileRoleLabel">Administrator</div></div>
             </div>
+            <div class="card" id="bizCard" style="display:none">
+              <div class="card-h"><h2>Business</h2><div class="sp"></div><span class="chip" id="bizPlanChip" style="display:none"></span></div>
+              <div class="card-b">
+                <div class="grid-f2">
+                  <div class="form-row"><label for="bizNameIn">Business name</label><input type="text" id="bizNameIn" maxlength="60" autocomplete="organization"></div>
+                  <div class="form-row"><label for="bizCityIn">City</label><input type="text" id="bizCityIn" maxlength="40"></div>
+                  <div class="form-row"><label for="bizCutoffIn">Staff can mark till</label><select id="bizCutoffIn"></select></div>
+                  <div class="form-row"><label for="bizOffIn">Weekly off</label><select id="bizOffIn"></select></div>
+                </div>
+                <div class="kv"><span>Business code — staff type it when they sign in</span><b id="bizCodeOut"></b></div>
+                <div class="biz-plan" id="bizPlanBox"></div>
+                <button class="btn-primary mt12" onclick="saveBizSettings()"><i data-i="save" data-s="16"></i>Save business settings</button>
+              </div>
+            </div>
             <div id="empSalarySection" class="stack" style="display:none">
               <div class="card card-b" id="empSalaryCard"></div>
               <div class="card"><div class="card-h"><h2>Advance history</h2></div><div class="card-b" id="profileAdvanceList"></div></div>
@@ -1250,7 +1287,7 @@ button.set-row:hover{background:var(--row-hover)}
         </div>
       </div>
 
-      <!-- ════ SELLER DASHBOARD (AppCentric: every business using the app) ════ -->
+      <!-- ════ SELLER DASHBOARD (AppCentrik: every business using the app) ════ -->
       <div class="page" id="pageSeller">
         <div class="ph">
           <div><h1>Seller dashboard</h1><p>Every business using the app — trials, payments and accounts.</p></div>
@@ -1262,6 +1299,16 @@ button.set-row:hover{background:var(--row-hover)}
           <div id="sellerList"></div>
         </div>
         <p class="hint" style="margin-top:10px">Price: ₹39 per active employee per month, minimum ₹249; yearly ₹390 per employee (2 months free). Plus GST. New businesses get a 45-day free trial.</p>
+        <div class="card mt12" id="sellerContactCard">
+          <div class="card-h"><h2>Your contact details</h2><span class="h">Businesses see these on their trial and payment reminders</span></div>
+          <div class="card-b">
+            <div class="grid-f2">
+              <div class="form-row"><label for="spCompany">Company name</label><input type="text" id="spCompany" maxlength="60"></div>
+              <div class="form-row"><label for="spPhone">WhatsApp number</label><input type="tel" id="spPhone" placeholder="10-digit mobile number"></div>
+            </div>
+            <button class="btn-primary" onclick="saveSellerContact()"><i data-i="save" data-s="16"></i>Save contact details</button>
+          </div>
+        </div>
       </div>
 
       <!-- ════ HELP & GUIDE ════ -->
@@ -1424,6 +1471,47 @@ button.set-row:hover{background:var(--row-hover)}
 </div>
 
 <!-- Edit attendance -->
+<div class="modal-overlay" id="setupModal" data-enter="setupNext">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><div class="su-dots" aria-hidden="true"><span></span><span></span><span></span></div><button class="x-btn" onclick="closeModal('setupModal')" aria-label="Close — set up later"><i data-i="x" data-s="15"></i></button></div>
+    <div class="su-step" data-step="1">
+      <div class="su-title">Welcome to HazriPro 👋</div>
+      <p>Let's set up your business — it takes a minute. You can change all of this later in Settings → Business.</p>
+      <div class="form-row"><label for="suName">Business name</label><input type="text" id="suName" maxlength="60" autocomplete="organization"></div>
+      <div class="form-row"><label for="suCity">City</label><input type="text" id="suCity" maxlength="40"></div>
+      <div class="grid-f2">
+        <div class="form-row"><label for="suCutoff">Staff can mark till</label><select id="suCutoff"></select></div>
+        <div class="form-row"><label for="suOff">Weekly off</label><select id="suOff"></select></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="finishSetup(false)">Skip</button>
+        <button class="btn-primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+    <div class="su-step" data-step="2" style="display:none">
+      <div class="su-title">How it works</div>
+      <ul class="su-how">
+        <li><div class="mi-ico"><i data-i="check" data-s="16"></i></div><div><b>Every day — Daily Mark.</b> Mark each person Full, Half, Overtime, Double or Absent, with one tap (or one key on a computer).</div></li>
+        <li><div class="mi-ico"><i data-i="phone" data-s="16"></i></div><div><b>Staff can mark themselves</b> on their own phone, once a day, before <span id="suCutoffLbl">11 PM</span>. You can always correct it.</div></li>
+        <li><div class="mi-ico"><i data-i="rupee" data-s="16"></i></div><div><b>Advances and month end.</b> Add advances as you give them. Hisab works out each person's pay at the end of the month, with a PDF to share.</div></li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="setupGo(1)">Back</button>
+        <button class="btn-primary" onclick="setupNext()">Next</button>
+      </div>
+    </div>
+    <div class="su-step" data-step="3" style="display:none">
+      <div class="su-title">Add your team</div>
+      <p>Add each staff member with their daily wage. Each one gets a user ID and password, and signs in with your business code <b class="mono" id="suCode"></b>.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="finishSetup(false)">I'll do it later</button>
+        <button class="btn-primary" onclick="finishSetup(true)"><i data-i="plus" data-s="16"></i>Add first staff member</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="newBizModal" data-enter="createBusiness">
   <div class="modal-sheet wide">
     <div class="modal-handle"></div>
@@ -1590,7 +1678,7 @@ button.set-row:hover{background:var(--row-hover)}
 // VERSION — bump on every release (with CACHE_NAME in sw.js and a What's New entry).
 // The self-update below compares this with the live index.html.
 // ══════════════════════════════════════════
-const APP_VERSION = 'v1.4.1';
+const APP_VERSION = 'v1.5.0';
 document.querySelectorAll('.brand-ver').forEach(e => { e.textContent = APP_VERSION; });
 
 // ══════════════════════════════════════════
@@ -1618,6 +1706,7 @@ const IC = {
   chevR:   '<path d="m9 6 6 6-6 6"/>',
   x:       '<path d="M6 6l12 12M18 6 6 18"/>',
   clock:   '<path d="M12 7v5l3.5 2"/><circle cx="12" cy="12" r="9"/>',
+  alert:   '<path d="M10.3 4.2 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4"/><path d="M12 17h.01"/>',
   menu:    '<path d="M5 7h14M5 12h14M5 17h14"/>',
   save:    '<path d="M5 4.5h11l3.5 3.5v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 .5-1Z"/><path d="M8 4.5v5h7v-5M8 20v-6h8v6"/>',
   edit:    '<path d="M4 20 4.8 16.2 15.6 5.4a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L7.8 19.2 4 20Z"/>',
@@ -1768,6 +1857,7 @@ on a computer, a phone or both — and every change shows up on all devices with
     <tr><td>Approve advance and leave requests</td><td>✓</td><td>✓</td><td>sends requests</td></tr>
     <tr><td>Add and edit staff</td><td>✓</td><td>✓ (not logins)</td><td>—</td></tr>
     <tr><td>See and change staff passwords</td><td>✓</td><td>—</td><td>—</td></tr>
+    <tr><td>Business settings (name, cut-off time, weekly off)</td><td>✓</td><td>—</td><td>—</td></tr>
   </tbody>
 </table>
 <p class="doc-note">Each person only sees what their role allows. This is enforced by the database itself, not just hidden on screen.</p>
@@ -1777,7 +1867,7 @@ on a computer, a phone or both — and every change shows up on all devices with
 <ul>
   <li>Enter your <b>business code</b> (from the welcome message your business got — the app remembers it on each device), then the <b>User ID</b> and <b>password</b> your admin gave you. The User ID is not case-sensitive (<span class="mono">Ramesh01</span> = <span class="mono">ramesh01</span>).</li>
   <li>User IDs belong to your business: another business can have its own "ramesh" without any clash.</li>
-  <li>"<b>This business account is paused</b>" means the account needs attention from the company that provides the app — nothing is deleted.</li>
+  <li>"<b>This business account is paused</b>" means the account needs attention — nothing is deleted. <span class="emp-only">Ask your admin.</span><span class="staff-only">The message tells the business owner whom to contact.</span></li>
   <li>You stay signed in on that device until you log out (Settings → <b>Log out</b>, or the arrow next to your name in the menu).</li>
   <li><b>Forgot your password?</b> Ask your admin — they can see and change it in Staff → the person → <b>Edit</b>.</li>
   <li>"<b>Your account has been deactivated</b>" means the admin has paused your account. They can reactivate it from Staff.</li>
@@ -1798,6 +1888,28 @@ on a computer, a phone or both — and every change shows up on all devices with
   <li><b>Light / dark:</b> the moon / sun button in the top bar, or Settings → <b>Appearance</b> (<i>Auto</i> follows your device).</li>
 </ul>
 `},
+{ id:'business', group:'Getting started', title:'Your business: setup, settings & plan', roles:'staff', body:`
+<h3>First sign-in</h3>
+<p>The first time the owner of a new business signs in, a short setup opens: the business name and city, the time until which staff can mark
+their own attendance, and the weekly off day — then how the app works, then adding the first staff member. <b>Skip</b> or ✕ is fine: all of it
+can be changed later.</p>
+<h3>Settings → Business <span class="text-xs muted">(admin)</span></h3>
+<ul>
+  <li><b>Business name</b> and <b>city</b> — shown in the menu, on the sign-in screen and on PDFs.</li>
+  <li><b>Staff can mark till</b> — employees can mark their own attendance only before this time (6 PM to midnight; 11 PM unless you change it).
+  The database itself enforces it. Admin and managers can mark any day at any time.</li>
+  <li><b>Weekly off</b> — the day your business is closed (or <i>No weekly off</i>). It's highlighted in the Register and calendars, and Daily Mark
+  shows "Weekly off". It's only a reminder: nothing is marked automatically, and you can still mark anyone who worked.</li>
+  <li><b>Business code</b> — your staff type it on the sign-in screen. It can't be changed.</li>
+</ul>
+<h3>Plan and free trial <span class="text-xs muted">(admin)</span></h3>
+<ul>
+  <li>During the free trial, <b>Today</b> shows how many days are left and what the app will cost for your number of staff, with a
+  <b>WhatsApp</b> button to the company that provides the app. ✕ hides it for the day.</li>
+  <li>The same shows near the end of a paid plan, and when the trial or plan has ended (that one can't be hidden).</li>
+  <li>Settings → Business shows your plan (trial days left, or paid till).</li>
+</ul>
+`},
 { id:'today', group:'Daily work', title:'Today (the dashboard)', roles:'staff', body:`
 <p>The first page you see. Everything here updates live.</p>
 <ul>
@@ -1805,10 +1917,12 @@ on a computer, a phone or both — and every change shows up on all devices with
   <li><b>Today's attendance:</b> everyone's status for today, the <b>advance</b> they got today (with its note) and their remark; the total of today's advances is at the bottom. Click a name to mark or change it, <b>✕</b> to clear it, <b>Mark</b> if nobody has marked them yet.</li>
   <li><b>Pending requests:</b> approve ✓ or reject ✕ advance and leave requests right here.</li>
   <li><b>This month:</b> total days worked, wages earned, advances given and salary paid so far.</li>
+  <li data-roles="admin"><b>Plan banner</b> (businesses on a free trial or a plan that is ending): days left and a WhatsApp button — see <a data-help="business">Your business</a>.</li>
 </ul>
 `},
 { id:'daily-mark', group:'Daily work', title:'Daily Mark', roles:'staff', body:`
-<p>Mark everyone's attendance for a day, record small advances and add remarks — all on one screen.</p>
+<p>Mark everyone's attendance for a day, record small advances and add remarks — all on one screen. On your business's
+weekly off day a <span class="chip chip-clay">Weekly off</span> label shows under the title — a reminder only; mark anyone who worked as usual.</p>
 <h3>Attendance values</h3>
 <table class="doc-t">
   <thead><tr><th>Value</th><th>Means</th><th>Counts as</th></tr></thead>
@@ -1903,16 +2017,19 @@ on a computer, a phone or both — and every change shows up on all devices with
   <li><b>Click any past day</b> to mark or change it (with a remark).</li>
   <li>The <b>Total</b> column shows paid days (paid leave included), earnings, absences (A) and paid-leave days (PL); the bottom row counts how many were present each day — people on paid leave aren't counted as present.</li>
   <li>Use ‹ › to change month. Deactivated staff appear only in months where they worked.</li>
+  <li>Your weekly off day (Settings → Business) is highlighted in the day headings.</li>
   <li>On a phone the names and totals stay put while you scroll the days sideways.</li>
 </ul>
 `},
 { id:'calendar-staff', group:'Daily work', title:'Calendar (one person)', roles:'staff', body:`
-<p>Choose a person to see their month as a calendar. Colours match the attendance values; a dot marks a remark. Click a day to change it.</p>
+<p>Choose a person to see their month as a calendar. Colours match the attendance values; a dot marks a remark; the weekly off day's
+name is highlighted. Click a day to change it.</p>
 `},
 { id:'my-attendance', group:'Daily work', title:'Marking your own attendance', roles:'emp', body:`
 <ul>
   <li>On <b>Today</b>, choose 0, ½, 1 or 1.5 and press <b>Confirm attendance</b>.</li>
-  <li>You can mark <b>once a day</b>, for <b>today only</b>, <b>before 11 PM</b> (India time). Your phone's date and time must be correct.</li>
+  <li>You can mark <b>once a day</b>, for <b>today only</b>, before the <b>cut-off time</b> your business set (India time) — the card on Today
+  says until when (usually 11 PM). Your phone's date and time must be correct.</li>
   <li>Made a mistake or missed the time? Ask your admin or manager — they can fix any day.</li>
   <li><b>Calendar</b> shows your month, what you've earned and your advance balance. <b>Settings</b> shows this month's salary and your advance history.</li>
 </ul>
@@ -2004,8 +2121,8 @@ on a computer, a phone or both — and every change shows up on all devices with
 { id:'notifications', group:'App & account', title:'Notifications', roles:'all', body:`
 <p>The bell 🔔 shows a red dot when something new arrives. Open it to read and clear them.</p>
 <ul>
-  <li data-roles="staff"><b>Admin & managers</b> get: new advance / leave requests and attendance marked by employees. After 11 PM the admin also sees a short summary of the day (present, absent, not marked).</li>
-  <li data-roles="emp"><b>You</b> get: answers to your requests, advances added to your account, and a reminder near 11 PM if you haven't marked today.</li>
+  <li data-roles="staff"><b>Admin & managers</b> get: new advance / leave requests and attendance marked by employees. After the marking cut-off (11 PM at the latest) the admin also sees a short summary of the day (present, absent, not marked).</li>
+  <li data-roles="emp"><b>You</b> get: answers to your requests and advances added to your account. If the app is open half an hour before the cut-off and you haven't marked today, it reminds you.</li>
 </ul>
 `},
 { id:'live-sync', group:'App & account', title:'Updates & live sync', roles:'all', body:`
@@ -2019,6 +2136,7 @@ on a computer, a phone or both — and every change shows up on all devices with
 { id:'settings', group:'App & account', title:'Settings & your account', roles:'all', body:`
 <ul>
   <li><b>Appearance:</b> Auto (follows your device), Light or Dark — remembered on each device.</li>
+  <li data-roles="admin"><b>Business:</b> name, city, until when staff can mark themselves, weekly off, your business code and your plan — see <a data-help="business">Your business</a>.</li>
   <li data-roles="admin"><b>Change password:</b> the admin's own password (needs the current one).</li>
   <li data-roles="admin"><b>Secure all staff logins:</b> only appears if some older accounts still need setting up; tap it once.</li>
   <li data-roles="emp"><b>This month's salary</b> and your <b>advance history</b>.</li>
@@ -2072,7 +2190,7 @@ on a computer, a phone or both — and every change shows up on all devices with
 { id:'faq', group:'Reference', title:'Troubleshooting & FAQ', roles:'all', body:`
 <div data-roles="emp">
 <h3>"Attendance window closed"</h3>
-<p>You can mark only today, once, before 11 PM. After that, ask your admin or manager to mark it. Also check your phone's date and time are correct.</p>
+<p>You can mark only today, once, before the cut-off time your business set (usually 11 PM — the Today card shows it). After that, ask your admin or manager to mark it. Also check your phone's date and time are correct.</p>
 </div>
 <h3>"Your account has been deactivated"</h3>
 <p>Your account is paused. <span class="staff-only">Reactivate it from Staff → person → Reactivate.</span><span class="emp-only">Ask your admin.</span></p>
@@ -2160,6 +2278,17 @@ function D(name, id) { return ORG_ID ? doc(db, 'orgs', ORG_ID, name, id) : doc(d
 // A login record — always carries the business (setDoc replaces the whole record)
 function uidMapRec(o) { return ORG_ID ? { ...o, orgId: ORG_ID } : o; }
 function bizName() { return orgInfo?.name || (ORG_ID ? '' : LEGACY_ORG.name); }
+// Business settings (Phase 3a) — each business's admin sets them in Settings → Business (orgs/{id}.settings).
+// The security rules read the same cut-off, so an employee can't mark after it.
+const DOW_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const CUTOFF_HOURS = [18, 19, 20, 21, 22, 23, 24];   // 24 = till midnight
+function cutoffHour() { const h = Number(orgInfo?.settings?.cutoffHour); return CUTOFF_HOURS.includes(h) ? h : 23; }
+function hourLabel(h) { return h >= 24 ? 'midnight' : `${h > 12 ? h - 12 : h} ${h >= 12 ? 'PM' : 'AM'}`; }
+function cutoffLabel() { return hourLabel(cutoffHour()); }
+function pastCutoff(now = new Date()) { return now.getHours() >= cutoffHour(); }
+function weeklyOff() { const w = orgInfo?.settings?.weeklyOff; return w === -1 ? -1 : (Number.isInteger(w) && w >= 0 && w <= 6 ? w : 0); }
+function isWeeklyOffDow(dow) { return weeklyOff() >= 0 && dow === weeklyOff(); }
+function isWeeklyOff(dateStr) { return isWeeklyOffDow(new Date(dateStr + 'T12:00:00').getDay()); }
 
 // Create the Auth account, or sign in to it if it already exists (re-runs).
 async function createOrSignIn(a, userId, pass) {
@@ -2207,7 +2336,7 @@ function showLoader(on, msg) {
 }
 
 // ══════════════════════════════════════════
-// SELLER (SaaS, Phase 2) — the company that sells the app (AppCentric) manages every business here.
+// SELLER (SaaS, Phase 2) — the company that sells the app (AppCentrik) manages every business here.
 // platform/config.sellers = the Auth uids with seller access; the first business's admin claims it once.
 // Sellers can read business records and set up a new business's first admin — never a business's
 // attendance or money.
@@ -2226,7 +2355,7 @@ async function checkSeller(uid, profile) {
 async function claimSeller() {
   if (!confirm('Set up the seller dashboard with this login?\nOnly the company that sells the app should do this — it can then create and manage businesses.')) return;
   try {
-    await setDoc(doc(db, 'platform', 'config'), { sellers: [auth.currentUser.uid], company: 'AppCentric', createdAt: new Date().toISOString() });
+    await setDoc(doc(db, 'platform', 'config'), { sellers: [auth.currentUser.uid], company: 'AppCentrik', createdAt: new Date().toISOString() });
     IS_SELLER = true; canClaimSeller = false;
     document.body.classList.add('is-seller');
     navTo('seller');
@@ -2257,6 +2386,7 @@ function orgStatus(o) {
 }
 async function renderSeller() {
   if (!IS_SELLER) return;
+  renderSellerContact();
   const list = document.getElementById('sellerList');
   try { sellerOrgs = (await getDocs(collection(db, 'orgs'))).docs.map(d => ({ id: d.id, ...d.data() })); }
   catch (e) { list.innerHTML = '<div class="empty-state"><p>Could not load the businesses</p><small>Check internet, or publish the latest security rules</small></div>'; return; }
@@ -2323,7 +2453,7 @@ async function createBusiness() {
     await setDoc(doc(db, 'orgs', code, 'credentials', 'admin'), { password: pass, role: 'admin', uid, userId });
     showLoader(false);
     closeModal('newBizModal');
-    const msg = `Welcome to HazriPro, ${owner}! 🎉\n\nYour account for ${name} is ready.\n\nOpen: ${location.origin}\nBusiness code: ${code}\nUser ID: ${userId}\nPassword: ${pass}\n\nYour free trial runs till ${fmtDate(trialEndsAt)}. Add your staff from Staff → + Add staff; they sign in with the same business code.\n\n— AppCentric`;
+    const msg = `Welcome to HazriPro, ${owner}! 🎉\n\nYour account for ${name} is ready.\n\nOpen: ${location.origin}\nBusiness code: ${code}\nUser ID: ${userId}\nPassword: ${pass}\n\nYour free trial runs till ${fmtDate(trialEndsAt)}. Add your staff from Staff → + Add staff; they sign in with the same business code.\n\n— AppCentrik`;
     document.getElementById('welcomeText').value = msg;
     document.getElementById('welcomeWa').href = `https://wa.me/${phone.replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}?text=${encodeURIComponent(msg)}`;
     openModal('welcomeModal');
@@ -2388,6 +2518,190 @@ async function savePayment() {
     showToast(`✅ ${fmtMoney(amount)} recorded · paid till ${fmtDate(paidUntil)}`);
     renderSeller();
   } catch (e) { showToast('⚠️ Could not save — check internet'); }
+}
+
+// ══════════════════════════════════════════
+// BUSINESS SETTINGS, PLAN + FIRST-TIME SETUP (SaaS, Phase 3a)
+// ══════════════════════════════════════════
+// The company that sells the app: name + WhatsApp number shown to businesses (platform/public, set on the Seller page)
+let platformInfo = { company: 'AppCentrik', supportPhone: '' };
+async function loadPlatformInfo() {
+  try { const s = await getDoc(doc(db, 'platform', 'public')); if (s.exists()) platformInfo = { ...platformInfo, ...s.data() }; }
+  catch (e) { /* rules not published yet */ }
+  return platformInfo;
+}
+function waNumber(phone) { const d = String(phone || '').replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; }
+function supportWaLink(text) {
+  const n = waNumber(platformInfo.supportPhone);
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : '';
+}
+// Signed out because the seller paused the business: the owner is told whom to pay, staff to ask their admin
+function pausedMsg(role) {
+  if (role !== 'admin') return 'This business account is paused. Please contact your admin.';
+  const ph = platformInfo.supportPhone ? ` (WhatsApp ${platformInfo.supportPhone})` : '';
+  return `This business account is paused. Please contact ${platformInfo.company || 'the company that provides the app'}${ph}.`;
+}
+function rememberBiz() {
+  try { localStorage.setItem('ap-biz', JSON.stringify({ name: bizName(), city: orgInfo?.city || (ORG_ID ? '' : LEGACY_ORG.city) })); } catch (e) {}
+}
+
+// This business's plan: null for the first business (it doesn't pay), else trial / paid / due with days left
+function planState() {
+  if (!ORG_ID || ORG_ID === LEGACY_ORG.id || !orgInfo) return null;
+  const today = todayStr(), o = orgInfo;
+  const left = d => Math.round((new Date(d + 'T12:00:00') - new Date(today + 'T12:00:00')) / 864e5);
+  if (o.paidUntil && o.paidUntil >= today) return { key: 'paid', left: left(o.paidUntil), until: o.paidUntil };
+  if (o.trialEndsAt && o.trialEndsAt >= today) return { key: 'trial', left: left(o.trialEndsAt), until: o.trialEndsAt };
+  return { key: 'due', until: o.paidUntil || o.trialEndsAt || '', wasPaid: !!o.paidUntil };
+}
+function planText(ps) {
+  const days = n => `${n} day${n === 1 ? '' : 's'}`;
+  const staff = dailyMarkUsers().length, price = monthlyPrice(staff);
+  const priceLine = `${fmtMoney(PLAN.perEmployee)} per employee a month (minimum ${fmtMoney(PLAN.minMonthly)}) — for your ${staff} staff that's ${fmtMoney(price)} a month + GST.`;
+  if (ps.key === 'trial') return { tone: ps.left <= 7 ? 'amber' : 'clay', chip: `Free trial · ${days(ps.left)} left`,
+    title: ps.left === 0 ? 'Your free trial ends today' : `Free trial — ${days(ps.left)} left`,
+    body: `Runs till ${fmtDate(ps.until)}. To keep using the app after that: ${priceLine}` };
+  if (ps.key === 'paid') return { tone: ps.left <= 7 ? 'amber' : 'green', chip: `Paid till ${fmtDate(ps.until)}`,
+    title: ps.left === 0 ? 'Your plan ends today' : `Your plan ends in ${days(ps.left)}`,
+    body: `Paid till ${fmtDate(ps.until)}. Renew to keep using the app: ${priceLine}` };
+  return { tone: 'red', chip: ps.wasPaid ? 'Payment due' : 'Trial ended',
+    title: ps.wasPaid ? 'Your plan has ended' : 'Your free trial has ended',
+    body: `${ps.until ? 'It ended on ' + fmtDate(ps.until) + '. ' : ''}Pay to keep using the app: ${priceLine}` };
+}
+function planWaLink() {
+  return supportWaLink(`Hi ${platformInfo.company || ''}, I'd like to continue HazriPro for ${bizName()} (business code ${orgInfo?.code || ORG_ID}, ${dailyMarkUsers().length} staff).`);
+}
+function planContactHtml(btnClass) {
+  const link = planWaLink();
+  return link
+    ? `<a class="${btnClass}" href="${esc(link)}" target="_blank" rel="noopener">${svgi('phone', 15)}WhatsApp ${esc(platformInfo.company || 'us')}</a>`
+    : `<span class="text-sm muted">Contact ${esc(platformInfo.company || 'the company that provides the app')} to pay.</span>`;
+}
+
+// Today page banner (admin only): trial days left, plan ending soon, or trial / plan ended
+function renderPlanBanner() {
+  const el = document.getElementById('planBanner'); if (!el) return;
+  const ps = currentUser?.role === 'admin' ? planState() : null;
+  const show = ps && (ps.key !== 'paid' || ps.left <= 7);
+  let hidden = false;
+  try { hidden = ps && ps.key !== 'due' && localStorage.getItem('ap-plan-hide') === todayStr(); } catch (e) {}
+  if (!show || hidden) { el.style.display = 'none'; return; }
+  const t = planText(ps);
+  el.style.setProperty('--sc', `var(--${t.tone === 'clay' ? 'clay-fill' : t.tone})`);
+  el.innerHTML = `<div class="plan-ico" style="color:var(--${t.tone})">${svgi(ps.key === 'due' ? 'alert' : 'clock', 20)}</div>
+    <div class="x"><b>${esc(t.title)}</b><small>${esc(t.body)}</small></div>
+    <div class="plan-acts">${planContactHtml('btn-primary')}
+      ${ps.key === 'due' ? '' : `<button class="x-btn" onclick="hidePlanBanner()" title="Hide for today" aria-label="Hide for today">${svgi('x', 15)}</button>`}</div>`;
+  el.style.display = '';
+}
+function hidePlanBanner() {
+  try { localStorage.setItem('ap-plan-hide', todayStr()); } catch (e) {}
+  renderPlanBanner();
+}
+
+// Settings → Business (admin): name, city, cut-off, weekly off, business code and plan
+function fillBizSelects(cutoffSel, offSel) {
+  document.getElementById(cutoffSel).innerHTML = CUTOFF_HOURS.map(h => `<option value="${h}">${h >= 24 ? 'Midnight (whole day)' : hourLabel(h)}</option>`).join('');
+  document.getElementById(offSel).innerHTML = DOW_NAMES.map((d, i) => `<option value="${i}">${d}</option>`).join('') + '<option value="-1">No weekly off</option>';
+  document.getElementById(cutoffSel).value = String(cutoffHour());
+  document.getElementById(offSel).value = String(weeklyOff());
+}
+function renderBizCard() {
+  const card = document.getElementById('bizCard');
+  const show = currentUser.role === 'admin' && !!ORG_ID;
+  card.style.display = show ? '' : 'none';
+  if (!show) return;
+  if (!card.contains(document.activeElement)) {
+    document.getElementById('bizNameIn').value = orgInfo?.name || bizName();
+    document.getElementById('bizCityIn').value = orgInfo?.city || '';
+    fillBizSelects('bizCutoffIn', 'bizOffIn');
+  }
+  const code = orgInfo?.code || ORG_ID;
+  document.getElementById('bizCodeOut').innerHTML = `<span class="mono">${esc(code)}</span>${ORG_ID === LEGACY_ORG.id ? ' <span class="text-xs muted" style="font-family:var(--sans);font-weight:600">(optional for you)</span>' : ''}`;
+  const ps = planState(), chip = document.getElementById('bizPlanChip'), box = document.getElementById('bizPlanBox');
+  if (!ps) { chip.style.display = 'none'; box.innerHTML = ''; return; }
+  const t = planText(ps);
+  chip.className = 'chip ' + ({ green: 'chip-full', amber: 'chip-half', red: 'chip-abs', clay: 'chip-clay' }[t.tone]);
+  chip.textContent = t.chip; chip.style.display = '';
+  box.innerHTML = `<p class="hint">${esc(t.body)}</p><div class="mt12">${planContactHtml('btn-secondary')}</div>`;
+}
+async function writeBizSettings(name, city, h, w, extra = {}) {
+  await updateDoc(doc(db, 'orgs', ORG_ID), { name, city, 'settings.cutoffHour': h, 'settings.weeklyOff': w, ...extra });
+  orgInfo = { ...orgInfo, name, city, ...extra, settings: { ...(orgInfo?.settings || {}), cutoffHour: h, weeklyOff: w } };
+  rememberBiz();
+  showBizName();
+  syncNav();
+}
+async function saveBizSettings() {
+  if (!ORG_ID || currentUser.role !== 'admin') return;
+  const name = document.getElementById('bizNameIn').value.trim(), city = document.getElementById('bizCityIn').value.trim();
+  const h = Number(document.getElementById('bizCutoffIn').value), w = Number(document.getElementById('bizOffIn').value);
+  if (!name) { showToast('Enter the business name'); document.getElementById('bizNameIn').focus(); return; }
+  try {
+    await writeBizSettings(name, city, h, w);
+    document.activeElement?.blur?.();
+    showToast('✅ Business settings saved');
+    renderBizCard();
+  } catch (e) {
+    console.error('Business settings not saved', e);
+    showToast(e.code === 'permission-denied' ? '⚠️ Not saved — publish the latest security rules first' : '⚠️ Could not save — check internet');
+  }
+}
+
+// First sign-in of a new business's admin: a short setup (business details → how it works → add the team)
+function needsSetup() {
+  return currentUser?.role === 'admin' && ORG_ID && ORG_ID !== LEGACY_ORG.id && orgInfo && !orgInfo.setupDone;
+}
+let setupStep = 1;
+function openSetupWizard() {
+  document.getElementById('suName').value = orgInfo?.name || '';
+  document.getElementById('suCity').value = orgInfo?.city || '';
+  fillBizSelects('suCutoff', 'suOff');
+  document.getElementById('suCode').textContent = orgInfo?.code || ORG_ID;
+  setupGo(1);
+  openModal('setupModal', 'suName');
+}
+function setupGo(n) {
+  setupStep = n;
+  document.querySelectorAll('#setupModal .su-step').forEach(el => { el.style.display = Number(el.dataset.step) === n ? '' : 'none'; });
+  document.querySelectorAll('#setupModal .su-dots span').forEach((d, i) => d.classList.toggle('on', i < n));
+  document.getElementById('suCutoffLbl').textContent = hourLabel(Number(document.getElementById('suCutoff').value));
+  const first = document.querySelector(`#setupModal .su-step[data-step="${n}"] input, #setupModal .su-step[data-step="${n}"] .btn-primary`);
+  if (first && window.matchMedia('(hover:hover)').matches) setTimeout(() => first.focus(), 30);
+}
+async function setupNext() {
+  if (setupStep === 1) {
+    const name = document.getElementById('suName').value.trim(), city = document.getElementById('suCity').value.trim();
+    if (!name) { showToast('Enter your business name'); document.getElementById('suName').focus(); return; }
+    try { await writeBizSettings(name, city, Number(document.getElementById('suCutoff').value), Number(document.getElementById('suOff').value)); }
+    catch (e) { showToast('⚠️ Could not save — check internet'); return; }
+    setupGo(2);
+  } else if (setupStep === 2) setupGo(3);
+}
+async function finishSetup(addStaff) {
+  try { await updateDoc(doc(db, 'orgs', ORG_ID), { setupDone: true }); orgInfo = { ...orgInfo, setupDone: true }; }
+  catch (e) { console.warn('setupDone not saved', e.code); }
+  closeModal('setupModal');
+  if (addStaff) { navTo('staff'); setTimeout(openAddStaffModal, 200); }
+  else showToast('✅ All set — add your staff any time from Staff');
+}
+
+// Seller page: the name and WhatsApp number businesses see on their trial banner
+async function renderSellerContact() {
+  await loadPlatformInfo();
+  const c = document.getElementById('spCompany'), p = document.getElementById('spPhone');
+  if (c && document.activeElement !== c) c.value = platformInfo.company || '';
+  if (p && document.activeElement !== p) p.value = platformInfo.supportPhone || '';
+}
+async function saveSellerContact() {
+  const company = document.getElementById('spCompany').value.trim(), supportPhone = document.getElementById('spPhone').value.trim();
+  if (!company) { showToast('Enter the company name'); return; }
+  if (supportPhone && waNumber(supportPhone).length < 11) { showToast('Enter the WhatsApp number with 10 digits'); return; }
+  try {
+    await setDoc(doc(db, 'platform', 'public'), { company, supportPhone, updatedAt: new Date().toISOString() }, { merge: true });
+    platformInfo = { ...platformInfo, company, supportPhone };
+    showToast('✅ Contact details saved');
+  } catch (e) { showToast(e.code === 'permission-denied' ? '⚠️ Not saved — publish the latest security rules first' : '⚠️ Could not save — check internet'); }
 }
 
 // ══════════════════════════════════════════
@@ -2472,6 +2786,17 @@ function startLiveData(profile) {
       else if (p.active === false) forceLogout('Your account has been deactivated. Please contact admin.');
       else if (p.role !== profile.role) forceLogout('Your role was changed — please log in again.');
       else if ((p.orgId || null) !== (profile.orgId || null)) location.reload();   // the data moved into its business
+    }, () => {}));
+  }
+  // Watch the business record: settings / name changed by the admin, trial or plan changed, or paused by the seller
+  if (ORG_ID) {
+    const shown = o => JSON.stringify([o?.name, o?.city, o?.settings, o?.status, o?.trialEndsAt, o?.paidUntil, o?.setupDone]);
+    liveUnsubs.push(onSnapshot(doc(db, 'orgs', ORG_ID), snap => {
+      if (!snap.exists()) return;
+      const before = shown(orgInfo);
+      orgInfo = snap.data();
+      if (orgInfo.status === 'paused') { loadPlatformInfo().then(() => forceLogout(pausedMsg(profile.role))); return; }
+      if (shown(orgInfo) !== before && currentUser) { showBizName(); scheduleRefresh(); }
     }, () => {}));
   }
   return Promise.all(firstLoads);
@@ -2869,13 +3194,15 @@ async function enterApp(fbUser) {
       await openBusiness();
     }
     if (orgInfo?.status === 'paused') {
+      await loadPlatformInfo();
       await signOut(auth);
       ORG_ID = null; orgInfo = null;
-      showLoginError('This business account is paused. Please contact the company that provides the app.');
+      showLoginError(pausedMsg(profile.role));
       return;
     }
     showLoader(true);
-    try { localStorage.setItem('ap-biz', JSON.stringify({ name: bizName(), city: orgInfo?.city || (ORG_ID ? '' : LEGACY_ORG.city) })); } catch (e) {}
+    rememberBiz();
+    if (profile.role === 'admin' && ORG_ID && ORG_ID !== LEGACY_ORG.id) await loadPlatformInfo();
     await loadAllData(profile);
     await checkSeller(fbUser.uid, profile);
     const u = getData('users', []).find(x => x.id === profile.userDocId);
@@ -2921,7 +3248,7 @@ function checkNightSummary() {
   if (currentUser.role !== 'admin') return;
   const now = new Date();
   const hour = now.getHours();
-  if (hour < 23) return; // Only after 11 PM
+  if (hour < Math.min(cutoffHour(), 23)) return; // Only after the marking cut-off (11 PM at the latest)
   const todayKey = 'summary_shown_' + todayStr();
   if (localStorage.getItem(todayKey)) return; // Already shown today
   localStorage.setItem(todayKey, '1');
@@ -3001,6 +3328,7 @@ function startApp() {
   syncOpeningBalanceDates();
   syncPaidLeaveValues();
   updateOrgStats();
+  if (needsSetup()) setTimeout(openSetupWizard, 400);
   if (moveNotReady && currentUser.role === 'admin')
     setTimeout(() => showToast('ℹ️ Business space not set up yet — publish the new security rules in Firebase, then sign in again'), 1500);
 }
@@ -3266,6 +3594,7 @@ function renderHome() {
 }
 
 function renderAdminHome() {
+  renderPlanBanner();
   const users    = getData('users', []).filter(u => u.role !== 'admin' && u.active !== false);
   const att      = getData('attendance', {});
   const advances = getData('advances', []);
@@ -3367,7 +3696,8 @@ function renderEmpHome() {
   const now   = new Date();
   const att   = getData('attendance', {});
 
-  const isPast11pm = now.getHours() >= 23;
+  const closed = pastCutoff(now);
+  document.querySelectorAll('.cutoff-lbl').forEach(el => { el.textContent = cutoffLabel(); });
   const markedToday = att[currentUser.id]?.[today] !== undefined;
 
   document.getElementById('markAttCard').style.display    = 'none';
@@ -3379,7 +3709,7 @@ function renderEmpHome() {
     document.getElementById('alreadyMarkedCard').style.display = '';
     document.getElementById('markedValue').textContent  = v;
     document.getElementById('markedLabel').textContent  = dayLabel(att[currentUser.id], today);
-  } else if (isPast11pm) {
+  } else if (closed) {
     document.getElementById('cutoffCard').style.display = '';
   } else {
     document.getElementById('markAttCard').style.display = '';
@@ -3436,12 +3766,12 @@ async function confirmAttendance() {
   try {
     await saveAttendance(currentUser.id, today, selectedAttValue);
   } catch (e) {
-    // Not saved (e.g. after the 11 PM cutoff, already marked, or offline) — undo the local copy
+    // Not saved (e.g. after the cut-off time, already marked, or offline) — undo the local copy
     const att = getData('attendance', {});
     if (att[currentUser.id]) delete att[currentUser.id][today];
     showLoader(false);
     showToast(e.code === 'permission-denied'
-      ? '⚠️ Attendance window is closed (11 PM) — contact admin'
+      ? `⚠️ Attendance window is closed (${cutoffLabel()}) — contact admin`
       : '⚠️ Could not save — check internet and try again');
     renderHome();
     return;
@@ -3488,6 +3818,11 @@ function renderDailyAtt() {
   if (picker) picker.value = date;
   const nextBtn = document.getElementById('dailyNextBtn');
   if (nextBtn) nextBtn.style.opacity = date === todayStr() ? '0.3' : '1';
+  const offNote = document.getElementById('dmOffNote');
+  if (offNote) {
+    offNote.style.display = isWeeklyOff(date) ? '' : 'none';
+    offNote.firstElementChild.textContent = `Weekly off · ${DOW_NAMES[weeklyOff()] || ''}`;
+  }
 
   if (users.length === 0) {
     list.innerHTML = '<div class="empty-state"><div class="emoji">👥</div><p>No staff added yet</p></div>';
@@ -4145,7 +4480,7 @@ function renderRegister() {
 
   let html = '<table class="reg"><thead><tr><th class="reg-name">Staff</th>';
   days.forEach(({ d, ds, dow }) => {
-    html += `<th class="${dow === 0 ? 'rd-sun' : ''} ${ds === today ? 'rd-today' : ''}"><span class="rd-dow">${DOW[dow]}</span><span class="rd-num">${d}</span></th>`;
+    html += `<th class="${isWeeklyOffDow(dow) ? 'rd-off' : ''} ${ds === today ? 'rd-today' : ''}"${isWeeklyOffDow(dow) ? ' title="Weekly off"' : ''}><span class="rd-dow">${DOW[dow]}</span><span class="rd-num">${d}</span></th>`;
   });
   html += '<th class="reg-tot">Total</th></tr></thead><tbody>';
 
@@ -4223,7 +4558,7 @@ function renderCalGrid(gridId, labelId, empId, year, month, isAdmin) {
   const daysInMonth = new Date(year, month+1, 0).getDate();
 
   const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  let html = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+  let html = dayNames.map((d, i) => `<div class="cal-day-name${isWeeklyOffDow(i) ? ' off' : ''}">${d}</div>`).join('');
   for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
 
   for (let d = 1; d <= daysInMonth; d++) {
@@ -4457,7 +4792,7 @@ function openHisabDetail(userId, ym) {
   const dayNames    = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
   let fullD=0,otD=0,halfD=0,absentD=0,plD=0,unmarked=0;
-  let cal = dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+  let cal = dayNames.map((d, i)=>`<div class="cal-day-name${isWeeklyOffDow((i + 1) % 7) ? ' off' : ''}">${d}</div>`).join('');
   for(let i=0;i<firstDay;i++) cal+='<div class="cal-day empty"></div>';
   for(let d=1;d<=daysInMonth;d++){
     const ds=`${ym}-${String(d).padStart(2,'0')}`;
@@ -5374,6 +5709,7 @@ async function saveEditedAttendance() {
 function renderProfile() {
   document.getElementById('changePassBtn').style.display = currentUser.role==='admin' ? '' : 'none';
   document.getElementById('claimSellerBtn').style.display = canClaimSeller && !IS_SELLER ? '' : 'none';
+  renderBizCard();
   const needsMigration = currentUser.role === 'admin' && pendingLogins().length > 0;
   document.getElementById('migrateBtn').style.display = needsMigration ? '' : 'none';
   const big = document.getElementById('profileAvatarBig');
@@ -5459,19 +5795,16 @@ async function openNotifPanel() {
 }
 
 function scheduleNotifications() {
-  if (currentUser.role==='employee') {
-    const now = new Date();
-    const msUntil11pm = new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,0,0)-now;
-    if (msUntil11pm>0 && msUntil11pm<3600000) {
-      setTimeout(async ()=>{
-        const att = getData('attendance',{});
-        if (att[currentUser.id]?.[todayStr()]===undefined) {
-          await addNotifDoc({ for: currentUser.id, title:'⏰ Reminder', body:'Please mark your attendance before 11:00 PM!', time: new Date().toISOString(), read: false });
-          updateNotifBadge();
-        }
-      }, msUntil11pm);
-    }
-  }
+  if (currentUser.role !== 'employee') return;
+  // Half an hour before the business's cut-off: remind if today isn't marked yet
+  const now = new Date(), h = cutoffHour();
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, 0, 0).getTime() - 30 * 60000;
+  const wait = Math.max(0, at - now.getTime());
+  if (now.getHours() >= h || wait > 3 * 3600000) return;
+  setTimeout(() => {
+    if (!currentUser || currentUser.role !== 'employee' || pastCutoff()) return;
+    if (getData('attendance', {})[currentUser.id]?.[todayStr()] === undefined) showToast(`⏰ Please mark today's attendance — before ${cutoffLabel()}`);
+  }, wait);
 }
 
 // ══════════════════════════════════════════
@@ -6432,6 +6765,7 @@ window.dmQuickKey = dmQuickKey;
 window.updateDailyTotal = updateDailyTotal;
 Object.assign(window, { claimSeller, renderSeller, openNewBizModal, nbSuggestCode, createBusiness, copyWelcome, extendTrial, togglePause, openPayModal, payCalc, savePayment });
 Object.assign(window, { togglePaidLeave, bulkPaidLeave, editAttPlShow, savePlReason });
+Object.assign(window, { saveBizSettings, hidePlanBanner, setupGo, setupNext, finishSetup, saveSellerContact });
 Object.assign(window, { openOpeningBalance, editOpeningBalance, saveOpeningBalance });
 Object.assign(window, { advComboOpen, advComboInput, advComboKey, advComboBlur, advComboPick });
 window.openAddAdvanceModalFor = openAddAdvanceModalFor;
@@ -6463,9 +6797,18 @@ onAuthStateChanged(auth, async fbUser => {
     <div class="modal-head"><div class="modal-title">What's new</div><button class="x-btn" onclick="closeModal('whatsNewModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
     <div class="wn">
     <div class="wn-entry new">
+      <div class="wn-top"><span class="wn-ver">v1.5.0</span><span class="wn-date">December 2026 — business settings</span></div>
+      <ul>
+        <li>🏪 <b>Settings → Business</b> (admin): business name, city, until when staff can mark their own attendance, and the weekly off day</li>
+        <li>⏰ <b>Your own cut-off time</b> — employees can mark themselves till 6 PM … midnight (11 PM unless you change it); the app and the database both follow it</li>
+        <li>📅 <b>Weekly off</b> is highlighted in the Register and calendars, and Daily Mark says "Weekly off" on that day</li>
+        <li>👋 New businesses get a short setup on their first sign-in, and see their free-trial days on Today with a WhatsApp button to AppCentrik</li>
+      </ul>
+    </div>
+    <div class="wn-entry">
       <div class="wn-top"><span class="wn-ver">v1.4.1</span><span class="wn-date">December 2026 — a new name</span></div>
       <ul>
-        <li>✨ <b>The app is now called HazriPro</b> — same app, same logins, same data. Made by AppCentric</li>
+        <li>✨ <b>The app is now called HazriPro</b> — same app, same logins, same data. Made by AppCentrik</li>
         <li>🌐 Its new address will be <b>hazripro.appcentrik.in</b> — you'll be told when it's ready; the old address will take you there</li>
       </ul>
     </div>
