@@ -21,11 +21,17 @@
 - **v1.3.0** — SaaS Phase 1: every business in its own space (`orgs/{orgId}/…`, `uidMap.orgId`), new tenant-isolated
   rules (**owner publishes them before opening v1.3.0**), the admin's first sign-in moves Amar Furniture's data into
   `orgs/amar` (old data kept as a read-only backup), business name from the business record instead of hard-coded.
-- **v1.4.0** — SaaS Phase 2: seller dashboard (AppCentric) — claim once in Settings, list businesses (status, trial days
+- **v1.4.0** — SaaS Phase 2: seller dashboard (AppCentrik) — claim once in Settings, list businesses (status, trial days
   left / paid till, staff, price, last active), New business (record + first admin login + welcome message / WhatsApp),
   +15 days trial, record payment, pause / resume (paused business can't sign in). Business code at login; user IDs
   per business (`userId@{code}.users…`, Amar keeps its old logins). **Owner publishes the updated rules.**
 - **v1.4.1** — renamed to **HazriPro** (app, manifest, Help, PDFs, welcome message); address move to hazripro.appcentrik.in prepared.
+- **v1.5.0** — SaaS Phase 3a: Settings → Business (name, city, staff self-marking cut-off 6 PM – midnight, weekly off or
+  none; business code + plan), the cut-off enforced by the rules per business; weekly off highlighted in Register /
+  calendars / Daily Mark; first-sign-in setup for new businesses; trial / plan banner on Today with a WhatsApp button
+  (seller's name + number on the Seller page, `platform/public`); paused accounts say whom to contact; the seller is
+  spelled **AppCentrik**. **Owner publishes the updated rules.**
+- **v1.5.1** — Settings → Workload sharing (admin, off by default): a counts-only `orgs/{id}/public/capacity` summary (people in Daily Mark, present per weekday over 28 days) that the Amar order tracker reads to plan the workshop's workload. **Owner publishes the updated rules.**
 
 ## SaaS plan (agreed 15 Dec 2026)
 
@@ -56,16 +62,18 @@ product on these six points:
   No visible change for Amar; the owner publishes the new rules once.
 - ✅ **Phase 2 — Seller dashboard (point 6)** — v1.4.0. + create a business and its first admin by hand; business code at
   login (remembered on the device) as the first step towards point 3.
-- **Phase 3 — Sign-up & trial (point 1):** public landing page, sign-up form, trial, setup wizard; per-business
-  settings (name / logo, marking cut-off — now 11 PM, weekly off, holidays, daily or **monthly salary**).
+- ✅ **Phase 3a — Business settings + first-time setup** — v1.5.0. Name, city, marking cut-off, weekly off; setup
+  wizard; trial banner + WhatsApp contact.
+- **Phase 3b — Sign-up (point 1):** public landing page on hazripro.appcentrik.in, "Request a free trial" form that
+  lands in the seller dashboard. Later per-business settings: logo, holidays list, daily or **monthly salary**.
 - **Phase 4 — Pricing & payment (point 4):** plans, Razorpay (UPI / card), auto-renew, read-only after expiry, invoices.
 - **Phase 5 — Mobile OTP / PIN login (point 3)** and the employee phone view. (SMS OTP has a small cost per message.)
 - **Phase 6 — Trust (point 5):** data export, daily backups, privacy policy + terms, WhatsApp support link.
 
 ### Decisions
 Made (15 Dec 2026):
-- **Seller: AppCentric.**
-- **Web address:** not attendpro.appcentric.in — that's AppCentric's other attendance app (SR issues). A new
+- **Seller: AppCentrik.**
+- **Web address:** not attendpro.appcentrik.in — that's AppCentrik's other attendance app (SR issues). A new
   address is needed; if both products would be called "AttendPro", this one may need its own name too.
 - **Pricing (agreed):** one plan with everything — **₹39 per active employee per month**, minimum **₹249 / month**
   (covers up to 6 staff), yearly **₹390 per employee** (2 months free), prices plus GST. **45-day free trial**
@@ -73,7 +81,7 @@ Made (15 Dec 2026):
   hand (marked paid in the seller dashboard); Razorpay automation in Phase 4.
 - **Customers' needs:** same as Amar Furniture for now — the current app as it is.
 
-- **Product name: HazriPro** (AppCentric's …Pro family: DispatchPro, LathePro). **Address: hazripro.appcentrik.in**
+- **Product name: HazriPro** (AppCentrik's …Pro family: DispatchPro, LathePro). **Address: hazripro.appcentrik.in**
   (appcentrik.in DNS at Hostinger; attendpro.amarfurniture.in is on Cloudflare → redirect rule to the new address).
 
 Still needed:

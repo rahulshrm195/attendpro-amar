@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// AttendPro — Firestore security rules (SaaS: one database, many businesses)
+// HazriPro — Firestore security rules (SaaS: one database, many businesses)
 //
 // Identity: every Firebase Auth user has a doc at uidMap/{authUid}
 //   { userDocId, role: "admin" | "manager" | "employee", active: bool, orgId: "<business id>" }
@@ -15,6 +15,10 @@ rules_version = '2';
 //
 // Seller (v1.4.0): platform/config.sellers lists the Auth uids of the company that sells the app. Sellers can
 // read and manage business records and set up a new business's first admin — never a business's data.
+//
+// Business settings (v1.5.0): orgs/{orgId}.settings = { cutoffHour (18–24, default 23), weeklyOff (0–6 = Sun–Sat,
+// -1 = none) }. Employees of that business can mark their own day only before its cutoffHour (India time).
+// platform/public = the seller's name and WhatsApp number shown to businesses (anyone may read it).
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -46,6 +50,13 @@ service cloud.firestore {
     function isSeller()     { return signedIn() && exists(platformPath()) && request.auth.uid in get(platformPath()).data.sellers; }
     // Fields of a business record only the seller may change (plan, trial, payments, pause)
     function sellerFields() { return ['status', 'trialEndsAt', 'paidUntil', 'plan', 'payments', 'code', 'createdBy', 'owner']; }
+    // Business settings the app understands (a bad value would lock employees out of marking)
+    function validSettings() {
+      let st = request.resource.data.get('settings', {});
+      return st is map
+        && st.get('cutoffHour', 23) in [18, 19, 20, 21, 22, 23, 24]
+        && st.get('weeklyOff', 0) in [-1, 0, 1, 2, 3, 4, 5, 6];
+    }
 
     // Data before / after this write (empty map when the doc doesn't exist yet)
     function before() { return resource == null ? {} : resource.data; }
@@ -66,6 +77,12 @@ service cloud.firestore {
     }
     function staffMayWrite() {
       return isAdmin() || (isStaff() && request.resource.data.role in ['employee', 'manager'] && managerSafe());
+    }
+
+    // ── The seller's public contact details (trial / payment reminders, paused-account message) ──
+    match /platform/public {
+      allow read:  if true;
+      allow write: if isSeller();
     }
 
     // ── Seller access: claimed once by the first business's admin, then managed by sellers ──
@@ -102,7 +119,7 @@ service cloud.firestore {
       // A business's admin edits its own record (name, city, settings…) but not its plan, trial, payments or
       // pause; its managers only keep the staff count / last-active stats up to date
       allow update: if isSeller()
-        || (inOrg(orgId) && isAdmin() && !changedKeys().hasAny(sellerFields()))
+        || (inOrg(orgId) && isAdmin() && !changedKeys().hasAny(sellerFields()) && validSettings())
         || (inOrg(orgId) && isStaff() && changedKeys().hasOnly(['stats']));
       allow delete: if false;
 
@@ -111,6 +128,11 @@ service cloud.firestore {
       function meHere(docId) { return inOrg(orgId) && myId() == docId; }
       // the seller creating a new business's first admin (staff record + saved password)
       function sellerSetup()   { return isSeller() && request.resource.data.role == 'admin'; }
+      // Hour (India time) after which employees can't mark their own day: the business's setting, else 11 PM
+      function orgDoc() { return /databases/$(database)/documents/orgs/$(orgId); }
+      function cutoffHour() {
+        return exists(orgDoc()) ? get(orgDoc()).data.get('settings', {}).get('cutoffHour', 23) : 23;
+      }
 
       // ── Staff passwords: admin only (managers may only set the first one for new staff) ──
       match /credentials/{docId} {
@@ -134,9 +156,9 @@ service cloud.firestore {
       match /attendance/{docId} {
         allow read:  if staffHere() || meHere(docId);
         allow write: if staffHere();
-        // Employees: mark ONLY today, ONLY once, before 11 PM IST, allowed values only
+        // Employees: mark ONLY today, ONLY once, before the business's cut-off (IST), allowed values only
         allow create, update: if isEmployee() && meHere(docId)
-          && istNow().hours() < 23
+          && istNow().hours() < cutoffHour()
           && changedKeys().hasOnly([istToday()])
           && !(istToday() in before())
           && request.resource.data[istToday()] in [0, 0.5, 1, 1.5];

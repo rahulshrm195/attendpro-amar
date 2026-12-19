@@ -1,7 +1,7 @@
-# HazriPro (by AppCentric) — notes for Claude
+# HazriPro (by AppCentrik) — notes for Claude
 
 **HazriPro** (formerly AttendPro, built for Amar Furniture — its first business) keeps staff attendance, advances and
-hisab for small businesses. Sold by **AppCentric**. A single-page PWA on GitHub Pages with Firebase Auth + Firestore.
+hisab for small businesses. Sold by **AppCentrik**. A single-page PWA on GitHub Pages with Firebase Auth + Firestore.
 No build step. Address: `CNAME` → attendpro.amarfurniture.in today; moving to **hazripro.appcentrik.in** (DNS at
 Hostinger: CNAME `hazripro` → `rahulshrm195.github.io`; the old address, behind Cloudflare, redirects there).
 Internal login emails stay `…@users.attendpro.amarfurniture.in` (never rename — every login would break).
@@ -109,6 +109,13 @@ product-neutral.
   Business code at login (`#loginBiz`, remembered): `loginEmail(userId, code)` — Amar keeps `userId@users…`, other
   businesses `userId@{code}.users…`. A paused business can't sign in (app-level; rules lock comes with billing).
   Each business's app keeps `orgs/{id}.stats` (activeStaff, lastActiveAt) fresh (`updateOrgStats`).
+- **Business settings (v1.5.0):** `orgs/{id}.settings = { cutoffHour (18–24, default 23), weeklyOff (0–6 Sun–Sat, -1 none) }`,
+  edited in Settings → Business (`renderBizCard` / `saveBizSettings` / `writeBizSettings`, admin only). Never hard-code
+  11 PM or Sunday: use `cutoffHour()` / `cutoffLabel()` / `pastCutoff()` and `weeklyOff()` / `isWeeklyOff(date)` /
+  `isWeeklyOffDow(dow)`. The rules read the same cut-off (`cutoffHour()` in the org block; `validSettings()` on update).
+  `startLiveData` watches the org record (settings, plan, pause → sign out with `pausedMsg(role)`). New businesses get
+  `openSetupWizard` until `setupDone`; plan state `planState()` / `planText()` → `#planBanner` on Today (admin) and the
+  Business card; contact = `platform/public {company, supportPhone}` (anyone reads, sellers write; Seller page card).
 - Money: one calculation for every screen and PDF — `entryEffect`, `monthWork`, `computeHisab`,
   `buildLedger`. A regular "Deduct" is record-only; "Opening Balance (Pending Salary)" counts.
 - Opening balance (v1.2.6): an advances doc whose note contains "Opening Balance" (`isOpeningBal`, `OB_NOTE`):
