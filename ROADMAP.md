@@ -31,6 +31,7 @@
   calendars / Daily Mark; first-sign-in setup for new businesses; trial / plan banner on Today with a WhatsApp button
   (seller's name + number on the Seller page, `platform/public`); paused accounts say whom to contact; the seller is
   spelled **AppCentrik**. **Owner publishes the updated rules.**
+- **v1.5.1** — Settings → Workload sharing (admin, off by default): a counts-only `orgs/{id}/public/capacity` summary (people in Daily Mark, present per weekday over 28 days) that the Amar order tracker reads to plan the workshop's workload. **Owner publishes the updated rules.**
 
 ## SaaS plan (agreed 15 Dec 2026)
 

@@ -180,6 +180,16 @@ service cloud.firestore {
         allow update, delete: if staffHere();
       }
 
+      // ── Workload summary (v1.4.2): counts only, for the business's other apps (e.g. an order tracker) ──
+      // Kept up to date by the app while the admin's "Share a workload summary" switch is on; anyone may read it.
+      match /public/{docId} {
+        allow read: if docId == 'capacity';
+        allow create, update: if staffHere() && docId == 'capacity'
+          && request.resource.data.keys().hasOnly(['people', 'present', 'byWeekday', 'days', 'from', 'to', 'updatedAt'])
+          && request.resource.data.people is int && request.resource.data.byWeekday is list;
+        allow delete: if adminHere();
+      }
+
       // ── In-app notifications ──────────────────────────
       match /notifications/{id} {
         allow read:   if staffHere() || (inOrg(orgId) && resource.data['for'] == myId());

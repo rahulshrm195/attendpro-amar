@@ -856,7 +856,7 @@ button.set-row:hover{background:var(--row-hover)}
 <div id="loginScreen" class="screen active">
   <div class="login-brand">
     <div class="brand-tile lg"><i data-i="logo" data-s="26"></i></div>
-    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.0</span></div></div>
+    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.1</span></div></div>
   </div>
   <div class="login-card">
     <h2>Welcome back</h2>
@@ -886,7 +886,7 @@ button.set-row:hover{background:var(--row-hover)}
   <aside class="rail" id="rail" aria-label="Main menu">
     <div class="rail-brand">
       <div class="brand-tile"><i data-i="logo" data-s="20"></i></div>
-      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.0</span></div></div>
+      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.1</span></div></div>
     </div>
     <div class="shop-card staff-only">
       <div class="live"><span>Live</span><span id="shopDate"></span></div>
@@ -1250,6 +1250,17 @@ button.set-row:hover{background:var(--row-hover)}
                   <button data-t="dark" onclick="setTheme('dark')">Dark</button>
                 </div>
               </div>
+            </div>
+            <div class="card" id="workloadCard" style="display:none">
+              <div class="card-h"><h2>Workload sharing</h2></div>
+              <div class="set-row">
+                <div class="x"><b>Share a workload summary</b><small>Lets your other apps, such as an order tracker, see how many staff you have and how many are present on each weekday, to plan how busy you are. Counts only: no names, wages or anyone's days.</small></div>
+                <div class="seg" id="workloadSeg">
+                  <button data-w="off" onclick="setWorkloadShare(false)">Off</button>
+                  <button data-w="on" onclick="setWorkloadShare(true)">On</button>
+                </div>
+              </div>
+              <div class="set-row"><div class="x"><small id="workloadInfo"></small></div></div>
             </div>
             <div class="card">
               <div class="card-h"><h2>Account</h2></div>
@@ -1678,7 +1689,7 @@ button.set-row:hover{background:var(--row-hover)}
 // VERSION — bump on every release (with CACHE_NAME in sw.js and a What's New entry).
 // The self-update below compares this with the live index.html.
 // ══════════════════════════════════════════
-const APP_VERSION = 'v1.5.0';
+const APP_VERSION = 'v1.5.1';
 document.querySelectorAll('.brand-ver').forEach(e => { e.textContent = APP_VERSION; });
 
 // ══════════════════════════════════════════
@@ -2137,6 +2148,7 @@ name is highlighted. Click a day to change it.</p>
 <ul>
   <li><b>Appearance:</b> Auto (follows your device), Light or Dark — remembered on each device.</li>
   <li data-roles="admin"><b>Business:</b> name, city, until when staff can mark themselves, weekly off, your business code and your plan — see <a data-help="business">Your business</a>.</li>
+  <li data-roles="admin"><b>Workload sharing:</b> turn on <b>Share a workload summary</b> so your other apps (for example an order tracker) can plan how many days of work your team has. It shares the number of people in Daily Mark and how many are present on each weekday on average over the last 4 weeks — nothing else. Turning it off removes it at once.</li>
   <li data-roles="admin"><b>Change password:</b> the admin's own password (needs the current one).</li>
   <li data-roles="admin"><b>Secure all staff logins:</b> only appears if some older accounts still need setting up; tap it once.</li>
   <li data-roles="emp"><b>This month's salary</b> and your <b>advance history</b>.</li>
@@ -2185,6 +2197,7 @@ name is highlighted. Click a day to change it.</p>
   <li>These limits are enforced by the database's security rules, so they can't be bypassed from a browser.</li>
   <li>Passwords are not stored with staff records; only the admin can see them, to help staff who forget.</li>
   <li>Deactivated accounts can't sign in or read anything.</li>
+  <li>One exception, only if your admin turns it on (Settings → Workload sharing): a summary of counts — how many people are in Daily Mark and how many are present on each weekday on average — can be read by your other apps. It has no names, wages or anyone's attendance days.</li>
 </ul>
 `},
 { id:'faq', group:'Reference', title:'Troubleshooting & FAQ', roles:'all', body:`
@@ -2364,12 +2377,65 @@ async function claimSeller() {
 // Each business's app keeps its record's staff count and last-active day up to date (once a day / on change)
 async function updateOrgStats() {
   if (!ORG_ID || !currentUser || !isStaffRole(currentUser)) return;
+  queueCapacity();   // the workload summary too (it changes with attendance, not only with the staff count)
   const activeStaff = dailyMarkUsers().length, lastActiveAt = todayStr();
   const st = orgInfo?.stats || {};
   if (st.activeStaff === activeStaff && st.lastActiveAt === lastActiveAt) return;
   try { await updateDoc(doc(db, 'orgs', ORG_ID), { stats: { activeStaff, lastActiveAt } }); orgInfo = { ...orgInfo, stats: { activeStaff, lastActiveAt } }; }
   catch (e) { console.warn('stats not saved', e.code); }
 }
+// ── Workload summary (v1.5.1) ──
+// When the business shares it (orgs/{id}.workloadShare, the admin's switch in Settings), the app keeps
+// orgs/{id}/public/capacity up to date: the people in Daily Mark and how many are present on each weekday, on
+// average over the last 4 weeks (half day, overtime and double count as marked; paid leave and absent count 0;
+// a day nobody was marked is left out). Anyone can read it (rules), so it holds counts only: no names, wages or
+// anyone's days. An order tracker uses it to work out how many days of work the team has.
+let _capTimer = 0, _capLast = '', _capData = null;
+function queueCapacity() { clearTimeout(_capTimer); _capTimer = setTimeout(updateCapacity, 2000); }
+function capacitySummary() {
+  const people = dailyMarkUsers(), att = getData('attendance', {}), to = todayStr();
+  const sum = [0, 0, 0, 0, 0, 0, 0], days = [0, 0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < 28; i++) {
+    const d = addDaysStr(to, -i), wd = new Date(d + 'T12:00:00').getDay();
+    let marked = 0, work = 0;
+    people.forEach(u => { const ua = att[u.id]; if (!ua || ua[d] === undefined) return; marked++; if (!isPLDay(ua, d)) work += attPay(ua[d]); });
+    if (!marked) continue;
+    sum[wd] += work; days[wd]++;
+  }
+  const r2 = n => Math.round(n * 100) / 100, tot = sum.reduce((a, b) => a + b, 0), nd = days.reduce((a, b) => a + b, 0);
+  return { people: people.length, present: nd ? r2(tot / nd) : people.length, byWeekday: sum.map((v, i) => days[i] ? r2(v / days[i]) : null),
+    days: nd, from: addDaysStr(to, -27), to };
+}
+async function updateCapacity() {
+  if (!ORG_ID || !currentUser || !isStaffRole(currentUser) || !orgInfo?.workloadShare) return;
+  const data = capacitySummary(), key = JSON.stringify(data);
+  _capData = data;
+  if (key === _capLast) return;   // nothing changed since the last save
+  try { await setDoc(D('public', 'capacity'), { ...data, updatedAt: new Date().toISOString() }); _capLast = key; }
+  catch (e) { console.warn('workload summary not saved', e.code); }
+  renderWorkloadCard();
+}
+async function setWorkloadShare(on) {
+  if (currentUser?.role !== 'admin' || !!orgInfo?.workloadShare === on) return;
+  try {
+    await updateDoc(doc(db, 'orgs', ORG_ID), { workloadShare: on });
+    orgInfo = { ...orgInfo, workloadShare: on };
+    if (on) { _capLast = ''; await updateCapacity(); }
+    else { await deleteDoc(D('public', 'capacity')); _capData = null; _capLast = ''; }   // nothing stays readable
+    showToast(on ? 'Workload summary shared' : 'Workload summary no longer shared');
+  } catch (e) { console.error(e); showToast('⚠️ Could not change it — publish the latest security rules first'); }
+  renderWorkloadCard();
+}
+function renderWorkloadCard() {
+  const card = document.getElementById('workloadCard'); if (!card) return;
+  card.style.display = currentUser?.role === 'admin' ? '' : 'none';
+  const on = !!orgInfo?.workloadShare;
+  document.querySelectorAll('#workloadSeg button').forEach(b => b.classList.toggle('on', (b.dataset.w === 'on') === on));
+  const d = on ? (_capData || capacitySummary()) : null;
+  document.getElementById('workloadInfo').textContent = !on ? 'Off: nothing is shared.'
+    : `Shared: ${d.people} people in Daily Mark, ${d.present} present on an average day (last 4 weeks). Business code: ${orgInfo?.code || ORG_ID}`;
+}
+
 function monthlyPrice(staff) { return Math.max(PLAN.minMonthly, (Number(staff) || 0) * PLAN.perEmployee); }
 function addDaysStr(dateStr, n) { const d = new Date(dateStr + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 function addMonthsStr(dateStr, n) { const d = new Date(dateStr + 'T12:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); }
@@ -2953,6 +3019,7 @@ async function saveDay(userId, date, value, pl) {
   if (pl) att[userId][plKey(date)] = true; else delete att[userId][plKey(date)];
   setCache('attendance', att);
   await setDoc(D('attendance', userId), { [date]: value, [plKey(date)]: pl ? true : deleteField() }, { merge: true });
+  queueCapacity();
 }
 async function saveAttendance(userId, date, value) {
   const att = getData('attendance', {});
@@ -2961,6 +3028,7 @@ async function saveAttendance(userId, date, value) {
   setCache('attendance', att);
   // Firestore field key can't have slashes — date is YYYY-MM-DD, fine
   await setDoc(D('attendance', userId), { [date]: value }, { merge: true });
+  queueCapacity();
 }
 async function saveRemark(userId, date, remark) {
   const att = getData('attendance', {});
@@ -4206,6 +4274,7 @@ async function writeAttendance(changes, valueOf, plOf, remarkOf) {
   });
   setCache('attendance', att);
   await batch.commit();
+  queueCapacity();
 }
 // Daily Mark remark boxes follow a remark written in code (paid-leave reason, undo)
 function syncRemarkBoxes(changes) {
@@ -5708,6 +5777,7 @@ async function saveEditedAttendance() {
 // ══════════════════════════════════════════
 function renderProfile() {
   document.getElementById('changePassBtn').style.display = currentUser.role==='admin' ? '' : 'none';
+  renderWorkloadCard();
   document.getElementById('claimSellerBtn').style.display = canClaimSeller && !IS_SELLER ? '' : 'none';
   renderBizCard();
   const needsMigration = currentUser.role === 'admin' && pendingLogins().length > 0;
@@ -6797,6 +6867,12 @@ onAuthStateChanged(auth, async fbUser => {
     <div class="modal-head"><div class="modal-title">What's new</div><button class="x-btn" onclick="closeModal('whatsNewModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
     <div class="wn">
     <div class="wn-entry new">
+      <div class="wn-top"><span class="wn-ver">v1.5.1</span><span class="wn-date">December 2026 — workload sharing</span></div>
+      <ul>
+        <li>📊 <b>Share a workload summary</b> (Settings, admin): your other apps, such as an order tracker, can see how many staff you have and how many are present on each weekday, to plan how busy you are. Counts only — no names, wages or anyone's days. Off until you turn it on</li>
+        </ul>
+      </div>
+      <div class="wn-entry">
       <div class="wn-top"><span class="wn-ver">v1.5.0</span><span class="wn-date">December 2026 — business settings</span></div>
       <ul>
         <li>🏪 <b>Settings → Business</b> (admin): business name, city, until when staff can mark their own attendance, and the weekly off day</li>
