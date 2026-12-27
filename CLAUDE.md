@@ -145,6 +145,8 @@ product-neutral.
 - Always escape user text in HTML with `esc()`, and pass values into inline handlers with `jsArg()`.
 
 ## Testing
-Changes were verified with Playwright against the Firebase Auth + Firestore emulators (rules tests
-with `@firebase/rules-unit-testing`; browser suites for login/migration, XSS, remarks, money, delete,
-manager, live sync, register). Re-run equivalent checks before releasing.
+Browser suites live in `tests/` (Playwright against the Firebase Auth + Firestore emulators, real `firestore.rules`):
+`bash tests/run.sh` runs smoke + hindi; `bash tests/run.sh smoke hindi scan` adds the Hindi coverage scan
+(`tests/shots/leftovers.txt`). See `tests/README.md`. Run them before every release and add a suite (or checks) for
+every new feature. The older suites (rules unit tests, move, seller, keyboard, money…) were lost with an earlier cloud
+machine; rebuild the ones a change touches, in `tests/`, using `tests/lib.cjs`.

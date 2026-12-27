@@ -1,0 +1,13 @@
+{
+  "name": "hazripro-tests",
+  "private": true,
+  "description": "Browser tests for HazriPro against the Firebase emulators — see README.md",
+  "scripts": {
+    "test": "bash run.sh smoke hindi"
+  },
+  "dependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.12.0",
+    "firebase-tools": "13.35.1"
+  }
+}
