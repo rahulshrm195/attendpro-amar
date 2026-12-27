@@ -29,7 +29,8 @@
   window.setThemePref = function (v) { pref = v; try { localStorage.setItem('ap-theme', v); } catch (e) {} apply(); };
 })();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Public+Sans:wght@400;500;600;700;800&display=swap">
+<script src="lang.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700&display=swap">
 <style>
 /* ── v1.2.0 — HazriPro: computer-first layout, Concept A look with the liquid glass layer (same design
    language as orders.amarfurniture.in). Tokens first; every colour has a night value in the block at the end. ── */
@@ -43,7 +44,7 @@
   --plum:#6B3FA0; --plum-soft:#EEE4F7;
   --teal:#1C6E68; --teal-soft:#DDEFEC;
   --slate:#17160F;
-  --serif:'Fraunces',Georgia,serif; --sans:'Public Sans',system-ui,sans-serif;
+  --serif:'Fraunces','Noto Serif Devanagari',Georgia,serif; --sans:'Public Sans','Noto Sans Devanagari',system-ui,sans-serif;
   --mono:ui-monospace,'SF Mono','Roboto Mono',Menlo,Consolas,monospace;
   /* attendance values */
   --a-full:var(--green);  --a-full-bg:var(--green-soft);
@@ -123,6 +124,12 @@ svg.i{flex:0 0 auto}
 .login-card > p{color:var(--ink2);font-size:13px;margin-bottom:20px}
 .login-error{color:var(--red);font-size:12.5px;margin-top:12px;text-align:center;display:none}
 .login-foot{margin-top:18px;font-size:11.5px;color:#9C9483;text-align:center}
+.login-lang{margin-top:14px;display:flex;justify-content:center}
+.login-lang .seg{background:rgba(255,255,255,.08)}
+.login-lang .seg button{color:#C9C1B2;min-height:30px;font-size:12.5px}
+.login-lang .seg button.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+html[lang="hi"] body *{letter-spacing:0!important}
+html[lang="hi"] body{line-height:1.55}
 
 /* ── Brand ── */
 .brand-tile{width:38px;height:38px;border-radius:11px;background:var(--clay-fill);color:#FAF9F5;display:flex;align-items:center;justify-content:center;flex:0 0 auto;position:relative;box-shadow:var(--btn-gloss)}
@@ -856,7 +863,7 @@ button.set-row:hover{background:var(--row-hover)}
 <div id="loginScreen" class="screen active">
   <div class="login-brand">
     <div class="brand-tile lg"><i data-i="logo" data-s="26"></i></div>
-    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.2</span></div></div>
+    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.6.0</span></div></div>
   </div>
   <div class="login-card">
     <h2>Welcome back</h2>
@@ -877,6 +884,10 @@ button.set-row:hover{background:var(--row-hover)}
     <div class="login-error" id="loginError">Invalid user ID or password</div>
   </div>
   <div class="login-foot" id="loginFoot"></div>
+  <div class="login-lang" translate="no"><div class="seg" role="group" aria-label="Language / भाषा">
+    <button data-lang="en" onclick="setLang('en')">English</button>
+    <button data-lang="hi" onclick="setLang('hi')">हिन्दी</button>
+  </div></div>
 </div>
 
 <!-- ══════════ APP ══════════ -->
@@ -886,7 +897,7 @@ button.set-row:hover{background:var(--row-hover)}
   <aside class="rail" id="rail" aria-label="Main menu">
     <div class="rail-brand">
       <div class="brand-tile"><i data-i="logo" data-s="20"></i></div>
-      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.2</span></div></div>
+      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.6.0</span></div></div>
     </div>
     <div class="shop-card staff-only">
       <div class="live"><span>Live</span><span id="shopDate"></span></div>
@@ -1248,6 +1259,13 @@ button.set-row:hover{background:var(--row-hover)}
                   <button data-t="auto" onclick="setTheme('auto')">Auto</button>
                   <button data-t="light" onclick="setTheme('light')">Light</button>
                   <button data-t="dark" onclick="setTheme('dark')">Dark</button>
+                </div>
+              </div>
+              <div class="set-row">
+                <div class="x"><b>Language</b><small>Choose the language for this device</small></div>
+                <div class="seg" id="langSeg" translate="no">
+                  <button data-lang="en" onclick="setLang('en')">English</button>
+                  <button data-lang="hi" onclick="setLang('hi')">हिन्दी</button>
                 </div>
               </div>
             </div>
@@ -1689,7 +1707,7 @@ button.set-row:hover{background:var(--row-hover)}
 // VERSION — bump on every release (with CACHE_NAME in sw.js and a What's New entry).
 // The self-update below compares this with the live index.html.
 // ══════════════════════════════════════════
-const APP_VERSION = 'v1.5.2';
+const APP_VERSION = 'v1.6.0';
 document.querySelectorAll('.brand-ver').forEach(e => { e.textContent = APP_VERSION; });
 
 // ══════════════════════════════════════════
@@ -1847,9 +1865,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 setInterval(checkForUpdate, 5 * 60 * 1000);
 </script>
 
+<script src="help-hi.js"></script>
 <script>
 // ══════════════════════════════════════════
 // HELP & GUIDE — the in-app documentation (Settings → Help & guide, sidebar, ⌘K → ?).
+// Hindi bodies live in help-hi.js (HELP_HI, same ids) — change both when an article changes.
 // One entry per article: id, group, title, roles ('all' | 'staff' = admin + manager | 'emp' = employees),
 // and the body as HTML. Inside a body, wrap role-specific parts in <div data-roles="staff|emp|admin">.
 // When a feature changes, update its article here in the same release.
@@ -1882,6 +1902,7 @@ on a computer, a phone or both — and every change shows up on all devices with
   <li>You stay signed in on that device until you log out (Settings → <b>Log out</b>, or the arrow next to your name in the menu).</li>
   <li><b>Forgot your password?</b> Ask your admin — they can see and change it in Staff → the person → <b>Edit</b>.</li>
   <li>"<b>Your account has been deactivated</b>" means the admin has paused your account. They can reactivate it from Staff.</li>
+  <li><b>Language:</b> choose English / हिन्दी under the sign-in box or in Settings → Appearance. Each person picks their own, on their own device.</li>
 </ul>
 <h3>Install it like an app</h3>
 <ul>
@@ -1897,6 +1918,7 @@ on a computer, a phone or both — and every change shows up on all devices with
   <li><b>On a phone</b>, the main pages are in the bar at the bottom. Tap the logo (or <b>More</b>) for the full menu.</li>
   <li><b>Search</b> <span class="staff-only">— admin and managers:</span> click the search box or press <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to find a person or jump to a page. See <a data-help="shortcuts">Keyboard shortcuts</a>.</li>
   <li><b>Light / dark:</b> the moon / sun button in the top bar, or Settings → <b>Appearance</b> (<i>Auto</i> follows your device).</li>
+  <li><b>Language:</b> English or हिन्दी in Settings → Appearance → <b>Language</b>.</li>
 </ul>
 `},
 { id:'business', group:'Getting started', title:'Your business: setup, settings & plan', roles:'staff', body:`
@@ -2147,6 +2169,7 @@ name is highlighted. Click a day to change it.</p>
 { id:'settings', group:'App & account', title:'Settings & your account', roles:'all', body:`
 <ul>
   <li><b>Appearance:</b> Auto (follows your device), Light or Dark — remembered on each device.</li>
+  <li><b>Language:</b> English or हिन्दी — each person picks it on their own device (also on the sign-in screen). Names, remarks and notes show as they were typed; PDFs are made in English.</li>
   <li data-roles="admin"><b>Business:</b> name, city, until when staff can mark themselves, weekly off, your business code and your plan — see <a data-help="business">Your business</a>.</li>
   <li data-roles="admin"><b>Workload sharing:</b> turn on <b>Share a workload summary</b> so your other apps (for example an order tracker) can plan how many days of work your team has. It shares the number of people in Daily Mark and how many are present on each weekday on average over the last 4 weeks — nothing else. Turning it off removes it at once.</li>
   <li data-roles="admin"><b>Change password:</b> the admin's own password (needs the current one).</li>
@@ -3507,20 +3530,25 @@ function helpRoleOk(r) {
 // Articles for this role, with role-specific parts removed and plain text for search
 function helpArticles() {
   const tmp = document.createElement('div');
+  const hi = window.apLang && apLang() === 'hi' && typeof HELP_HI !== 'undefined' ? HELP_HI : null;
   return HELP.filter(h => helpRoleOk(h.roles)).map(h => {
-    tmp.innerHTML = h.body;
+    const hiBody = hi && hi[h.id];
+    tmp.innerHTML = hiBody || h.body;
     tmp.querySelectorAll('[data-roles]').forEach(el => { if (!helpRoleOk(el.dataset.roles)) el.remove(); });
     tmp.querySelectorAll(isStaffRole(currentUser) ? '.emp-only' : '.staff-only').forEach(el => el.remove());
-    return { ...h, html: tmp.innerHTML, text: (h.title + ' ' + tmp.textContent).toLowerCase().replace(/\s+/g, ' ') };
+    const title = hiBody ? T(h.title) : h.title;
+    return { ...h, english: !!hi && !hiBody, html: tmp.innerHTML, text: (h.title + ' ' + title + ' ' + tmp.textContent).toLowerCase().replace(/\s+/g, ' ') };
   });
 }
 let _helpIdx = null, _helpIdxRole = null;
 function helpIndex() {
   if (!currentUser) return [];
-  if (!_helpIdx || _helpIdxRole !== currentUser.role) { _helpIdx = helpArticles(); _helpIdxRole = currentUser.role; }
+  const key = currentUser.role + '|' + (window.apLang ? apLang() : 'en');
+  if (!_helpIdx || _helpIdxRole !== key) { _helpIdx = helpArticles(); _helpIdxRole = key; }
   return _helpIdx;
 }
 let _helpSpy = null;
+window.addEventListener('ap-lang', () => { _helpIdx = null; if (currentUser && currentPage === 'help') renderHelp(); });
 function renderHelp() {
   const q = (document.getElementById('helpSearch').value || '').trim().toLowerCase();
   const all = helpIndex();
@@ -3537,7 +3565,7 @@ function renderHelp() {
   // Articles
   const art = document.getElementById('helpArticle');
   art.innerHTML = list.length
-    ? list.map(h => `<section class="card doc" id="help-${esc(h.id)}"><div class="card-b"><div class="doc-group">${esc(h.group)}</div><h2>${esc(h.title)}</h2>${h.html}</div></section>`).join('')
+    ? list.map(h => `<section class="card doc" id="help-${esc(h.id)}"><div class="card-b"><div class="doc-group">${esc(h.group)}</div><h2>${esc(h.title)}</h2>${h.english ? '<p class="doc-note">The guide is in English for now.</p>' : ''}<div translate="no">${h.html}</div></div></section>`).join('')
     : `<div class="card"><div class="empty-state"><div class="emoji">🔎</div><p>Nothing in the guide matches “${esc(q)}”</p><small>Try another word, or clear the search</small></div></div>`;
   art.querySelectorAll('a[data-help]').forEach(a => { a.href = '#'; a.onclick = e => { e.preventDefault(); openHelp(a.dataset.help); }; });
   if (q) helpHighlight(art, q);
@@ -4550,7 +4578,7 @@ function renderRegister() {
 
   let html = '<table class="reg"><thead><tr><th class="reg-name">Staff</th>';
   days.forEach(({ d, ds, dow }) => {
-    html += `<th class="${isWeeklyOffDow(dow) ? 'rd-off' : ''} ${ds === today ? 'rd-today' : ''}"${isWeeklyOffDow(dow) ? ' title="Weekly off"' : ''}><span class="rd-dow">${DOW[dow]}</span><span class="rd-num">${d}</span></th>`;
+    html += `<th class="${isWeeklyOffDow(dow) ? 'rd-off' : ''} ${ds === today ? 'rd-today' : ''}"${isWeeklyOffDow(dow) ? ' title="Weekly off"' : ''}><span class="rd-dow" data-tk="dow1:${dow}">${DOW[dow]}</span><span class="rd-num">${d}</span></th>`;
   });
   html += '<th class="reg-tot">Total</th></tr></thead><tbody>';
 
@@ -6866,8 +6894,15 @@ onAuthStateChanged(auth, async fbUser => {
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div class="modal-head"><div class="modal-title">What's new</div><button class="x-btn" onclick="closeModal('whatsNewModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
-    <div class="wn">
+    <div class="wn" translate="no">
     <div class="wn-entry new">
+      <div class="wn-top"><span class="wn-ver">v1.6.0</span><span class="wn-date">December 2026 — हिन्दी</span></div>
+      <ul>
+        <li>🇮🇳 <b>The app in Hindi</b> — Settings → Appearance → Language, or English / हिन्दी under the sign-in box. Each person picks their own, on their own device</li>
+        <li>Every page, button, message and pop-up is in Hindi, and so is the whole Help guide. Names, notes and remarks stay as they were typed; PDFs are still made in English</li>
+      </ul>
+    </div>
+    <div class="wn-entry">
       <div class="wn-top"><span class="wn-ver">v1.5.2</span><span class="wn-date">December 2026 — new price</span></div>
       <ul>
         <li>💰 <b>Price after the free trial:</b> ₹100 per active employee a month (minimum ₹249), or ₹1,000 per employee for a year — 2 months free. Plus GST. The 45-day free trial stays</li>
