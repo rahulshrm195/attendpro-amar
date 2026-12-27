@@ -3,13 +3,15 @@
 // Version: 1.2.3
 // ══════════════════════════════════════════
 
-const CACHE_NAME = 'hazripro-v1.5.2';   // bump on each release (with APP_VERSION in index.html)
+const CACHE_NAME = 'hazripro-v1.6.0';   // bump on each release (with APP_VERSION in index.html)
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/lang.js',
+  '/help-hi.js',
   '/offline.html',
   '/icon-192x192.png',
   '/icon-512x512.png',

@@ -39,6 +39,7 @@ product-neutral.
 - `sw.js` — network-first service worker. `manifest.json` + icons — PWA install files. The icon is
   the ivory calendar-tick mark on a full clay square (`#C1602F`), mark ≈ half the tile so every crop works.
 - `ROADMAP.md` — release notes and the owner's backlog.
+- `lang.js` — Hindi (v1.6.0), loaded in the `<head>`. `help-hi.js` — the Help guide in Hindi (`HELP_HI`, same ids as `HELP`).
 
 ## UI rules (v1.2.0)
 - **Look:** the orders app (orders.amarfurniture.in) "Concept A" with the liquid glass layer — keep it.
@@ -58,6 +59,23 @@ product-neutral.
 - **Staff colours:** always `staffColor(u)` (maps the pre-v1.2 bright palette onto `NEW_COLORS`).
 - **Roles:** `.staff-only` (admin + manager) and `.emp-only` are switched by `body.role-emp`.
 - Shown sections use `style.display = ''` (not `'block'`) so their CSS grid/flex layout applies.
+
+## Language (v1.6.0 — Hindi)
+- Code and markup stay **English**. `lang.js` shows them in Hindi when the person picks हिन्दी (Settings → Appearance →
+  Language, or the switch under the sign-in box; per device, `localStorage ap-lang`; `setLang('hi'|'en')`, `apLang()`).
+- How: every text node and `placeholder` / `title` / `aria-label` is looked up in `HI` (exact English → Hindi; leading
+  emoji / trailing punctuation are kept), then `HI_RX` (patterns for text with numbers, names, dates), then split on
+  " · " / " — ", then date words (`HI_DATE`). A MutationObserver (started in the `<head>`) does it for everything drawn
+  later, before paint; `confirm()` / `alert()` lines are translated. Not found → stays English (nothing breaks).
+- **Every new or changed English string on screen needs its Hindi in `HI` (or a pattern in `HI_RX`) in the same release.**
+  Check with `apLangMisses()` in the browser (lists text it couldn't translate) or the Hindi scan test.
+- Never translated: `script`/`style`, text inside `textarea` (placeholders are), anything under `translate="no"` (What's New,
+  the Help bodies, the language switch). Put `translate="no"` on people's own text if it could look like an app word.
+  A short / ambiguous text can name its key with `data-tk="key"` on its element (register weekday letters `dow1:0…6`).
+- `window.T(s)` translates a string in code. Data stays English (notifications are saved in English and shown translated);
+  PDFs stay English (jsPDF has no Devanagari font) — never read translated DOM text into a PDF.
+- Help: when an article changes, change `HELP_HI[id]` too (an article missing there shows in English with a note).
+- Fonts: Noto Sans / Serif Devanagari after Public Sans / Fraunces; `html[lang="hi"]` drops letter-spacing.
 
 ## Keyboard (v1.2.3 — the owner asked for one-key marking on top of the Tab path)
 - Daily Mark value keys on a person's value buttons / ✕ (`dmQuickKey`, `dmKeyValue`; `L` = paid-leave tick; with no row focused a value key goes to the first unmarked person): `1`/`P` full, `H`/`.` half,

@@ -33,6 +33,7 @@
   spelled **AppCentrik**. **Owner publishes the updated rules.**
 - **v1.5.1** — Settings → Workload sharing (admin, off by default): a counts-only `orgs/{id}/public/capacity` summary (people in Daily Mark, present per weekday over 28 days) that the Amar order tracker reads to plan the workshop's workload. **Owner publishes the updated rules.**
 - **v1.5.2** — price after the trial ₹100 per active employee a month (minimum ₹249), yearly ₹1,000 (`PLAN`); the Seller page price note is built from `PLAN`.
+- **v1.6.0** — Hindi: `lang.js` (English → Hindi word list `HI` + patterns `HI_RX`, applied to the screen as it is drawn; switch in Settings → Appearance and on the sign-in screen, per device `ap-lang`), the Help guide in Hindi (`help-hi.js`), Devanagari fonts. PDFs and What's New stay English.
 
 ## SaaS plan (agreed 15 Dec 2026)
 
