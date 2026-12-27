@@ -856,7 +856,7 @@ button.set-row:hover{background:var(--row-hover)}
 <div id="loginScreen" class="screen active">
   <div class="login-brand">
     <div class="brand-tile lg"><i data-i="logo" data-s="26"></i></div>
-    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.1</span></div></div>
+    <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.2</span></div></div>
   </div>
   <div class="login-card">
     <h2>Welcome back</h2>
@@ -886,7 +886,7 @@ button.set-row:hover{background:var(--row-hover)}
   <aside class="rail" id="rail" aria-label="Main menu">
     <div class="rail-brand">
       <div class="brand-tile"><i data-i="logo" data-s="20"></i></div>
-      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.1</span></div></div>
+      <div><div class="brand-name">HazriPro</div><div class="brand-sub"><span class="biz-name"></span> <span class="brand-ver">v1.5.2</span></div></div>
     </div>
     <div class="shop-card staff-only">
       <div class="live"><span>Live</span><span id="shopDate"></span></div>
@@ -1309,7 +1309,7 @@ button.set-row:hover{background:var(--row-hover)}
           <div class="lhead cols-seller"><span>Business</span><span>Status</span><span class="r">Staff</span><span class="r">Per month</span><span>Last active</span><span class="r"></span></div>
           <div id="sellerList"></div>
         </div>
-        <p class="hint" style="margin-top:10px">Price: ₹39 per active employee per month, minimum ₹249; yearly ₹390 per employee (2 months free). Plus GST. New businesses get a 45-day free trial.</p>
+        <p class="hint" style="margin-top:10px" id="planHint"></p>
         <div class="card mt12" id="sellerContactCard">
           <div class="card-h"><h2>Your contact details</h2><span class="h">Businesses see these on their trial and payment reminders</span></div>
           <div class="card-b">
@@ -1689,7 +1689,7 @@ button.set-row:hover{background:var(--row-hover)}
 // VERSION — bump on every release (with CACHE_NAME in sw.js and a What's New entry).
 // The self-update below compares this with the live index.html.
 // ══════════════════════════════════════════
-const APP_VERSION = 'v1.5.1';
+const APP_VERSION = 'v1.5.2';
 document.querySelectorAll('.brand-ver').forEach(e => { e.textContent = APP_VERSION; });
 
 // ══════════════════════════════════════════
@@ -2354,7 +2354,7 @@ function showLoader(on, msg) {
 // Sellers can read business records and set up a new business's first admin — never a business's
 // attendance or money.
 // ══════════════════════════════════════════
-const PLAN = { perEmployee: 39, minMonthly: 249, perEmployeeYear: 390, trialDays: 45 };
+const PLAN = { perEmployee: 100, minMonthly: 249, perEmployeeYear: 1000, trialDays: 45 };   // ₹, before GST; yearly = 10 months
 let IS_SELLER = false, canClaimSeller = false, sellerOrgs = [];
 async function checkSeller(uid, profile) {
   IS_SELLER = false; canClaimSeller = false;
@@ -2452,6 +2452,7 @@ function orgStatus(o) {
 }
 async function renderSeller() {
   if (!IS_SELLER) return;
+  document.getElementById('planHint').textContent = `Price after the free trial: ${fmtMoney(PLAN.perEmployee)} per active employee per month, minimum ${fmtMoney(PLAN.minMonthly)}; yearly ${fmtMoney(PLAN.perEmployeeYear)} per employee (2 months free). Plus GST. New businesses get a ${PLAN.trialDays}-day free trial.`;
   renderSellerContact();
   const list = document.getElementById('sellerList');
   try { sellerOrgs = (await getDocs(collection(db, 'orgs'))).docs.map(d => ({ id: d.id, ...d.data() })); }
@@ -6867,6 +6868,12 @@ onAuthStateChanged(auth, async fbUser => {
     <div class="modal-head"><div class="modal-title">What's new</div><button class="x-btn" onclick="closeModal('whatsNewModal')" aria-label="Close"><i data-i="x" data-s="15"></i></button></div>
     <div class="wn">
     <div class="wn-entry new">
+      <div class="wn-top"><span class="wn-ver">v1.5.2</span><span class="wn-date">December 2026 — new price</span></div>
+      <ul>
+        <li>💰 <b>Price after the free trial:</b> ₹100 per active employee a month (minimum ₹249), or ₹1,000 per employee for a year — 2 months free. Plus GST. The 45-day free trial stays</li>
+      </ul>
+    </div>
+    <div class="wn-entry">
       <div class="wn-top"><span class="wn-ver">v1.5.1</span><span class="wn-date">December 2026 — workload sharing</span></div>
       <ul>
         <li>📊 <b>Share a workload summary</b> (Settings, admin): your other apps, such as an order tracker, can see how many staff you have and how many are present on each weekday, to plan how busy you are. Counts only — no names, wages or anyone's days. Off until you turn it on</li>
