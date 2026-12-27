@@ -32,6 +32,7 @@
   (seller's name + number on the Seller page, `platform/public`); paused accounts say whom to contact; the seller is
   spelled **AppCentrik**. **Owner publishes the updated rules.**
 - **v1.5.1** — Settings → Workload sharing (admin, off by default): a counts-only `orgs/{id}/public/capacity` summary (people in Daily Mark, present per weekday over 28 days) that the Amar order tracker reads to plan the workshop's workload. **Owner publishes the updated rules.**
+- **v1.5.2** — price after the trial ₹100 per active employee a month (minimum ₹249), yearly ₹1,000 (`PLAN`); the Seller page price note is built from `PLAN`.
 
 ## SaaS plan (agreed 15 Dec 2026)
 
@@ -75,8 +76,8 @@ Made (15 Dec 2026):
 - **Seller: AppCentrik.**
 - **Web address:** not attendpro.appcentrik.in — that's AppCentrik's other attendance app (SR issues). A new
   address is needed; if both products would be called "AttendPro", this one may need its own name too.
-- **Pricing (agreed):** one plan with everything — **₹39 per active employee per month**, minimum **₹249 / month**
-  (covers up to 6 staff), yearly **₹390 per employee** (2 months free), prices plus GST. **45-day free trial**
+- **Pricing (changed 27 Dec 2026, was ₹39):** one plan with everything — **₹100 per active employee per month** after
+  the trial, minimum **₹249 / month**, yearly **₹1,000 per employee** (2 months free), prices plus GST. **45-day free trial**
   (so a business gets at least one full month of use). Only active staff count. First customers can pay by UPI by
   hand (marked paid in the seller dashboard); Razorpay automation in Phase 4.
 - **Customers' needs:** same as Amar Furniture for now — the current app as it is.
